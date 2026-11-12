@@ -42,6 +42,7 @@ Cette version correspond au **Starter Kit** (chapitres 1 à 4 du roadmap).
 Les tables et les données de test sont créées automatiquement par Flyway au démarrage.
 
 ## Comptes de test
+" Comptes de démonstration, données de test uniquement "
 
 | Login  | Mot de passe | Rôle   |
 |--------|--------------|--------|

@@ -22,7 +22,7 @@ public class SpringSecurityConfig {
         return http
                 .authorizeHttpRequests(auth -> auth
                     .requestMatchers("/").permitAll()
-                    .requestMatchers("/login", "/login**", "/css/**", "/js/**",
+                    .requestMatchers("/login", "/login**", "/css/**", "/js/**", "/images/**",
                             "/forgot-password", "/reset-password", "/reset-success",
                             "/register").permitAll()
                     .requestMatchers("/admin").hasRole("ADMIN")

@@ -14,6 +14,9 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import java.util.ArrayList;
+import java.util.List;
+import jakarta.persistence.OneToMany;
 
 @Getter
 @Setter
@@ -41,6 +44,10 @@ public class Location {
 
     private String website;
     private String phone;
+    
+    @Setter(AccessLevel.NONE)
+    @OneToMany(mappedBy = "location")
+    private List<Show> shows = new ArrayList<>();
 
     public Location(String designation, String address, Locality locality, String website, String phone) {
         setDesignation(designation);
@@ -55,6 +62,19 @@ public class Location {
         this.slug = SLUGIFY.slugify(designation);
     }
 
+    public Location addShow(Show show) {
+        if (!shows.contains(show)) {
+            shows.add(show);
+            show.setLocation(this);
+        }
+        return this;
+    }
+
+    public Location removeShow(Show show) {
+        shows.remove(show);
+        return this;
+    }
+    
     @Override
     public String toString() {
         return designation;

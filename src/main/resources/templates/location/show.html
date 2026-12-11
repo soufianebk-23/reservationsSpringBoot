@@ -20,8 +20,16 @@
         <p th:if="${location.phone}"><strong>Téléphone :</strong>
             <span th:text="${location.phone}">02/000.00.00</span>
         </p>
-
-        <nav><a th:href="@{/locations}">Retour à l'index</a></nav>
+		
+		<h3>Spectacles créés dans ce lieu</h3>
+		<ul th:unless="${#lists.isEmpty(location.shows)}">
+		    <li th:each="show : ${location.shows}">
+		        <a th:href="@{/shows/{id}(id=${show.id})}" th:text="${show.title}">Ayiti</a>
+		    </li>
+		</ul>
+		<p th:if="${#lists.isEmpty(location.shows)}">Aucun spectacle.</p>
+        
+		<nav><a th:href="@{/locations}">Retour à l'index</a></nav>
     </div>
 </body>
 </html>

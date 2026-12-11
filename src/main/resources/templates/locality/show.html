@@ -8,6 +8,16 @@
 <body>
     <div layout:fragment="content">
         <h2 th:text="|${locality.postalCode} ${locality.locality}|">1000 Bruxelles</h2>
+
+        <h3>Lieux de spectacle</h3>
+        <ul th:unless="${#lists.isEmpty(locality.locations)}">
+            <li th:each="location : ${locality.locations}">
+                <a th:href="@{/locations/{id}(id=${location.id})}"
+                   th:text="${location.designation}">Dexia Art Center</a>
+            </li>
+        </ul>
+        <p th:if="${#lists.isEmpty(locality.locations)}">Aucun lieu de spectacle.</p>
+
         <nav><a th:href="@{/localities}">Retour à l'index</a></nav>
     </div>
 </body>

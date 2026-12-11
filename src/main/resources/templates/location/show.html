@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/main}">
+<head>
+    <title>Fiche d'un lieu</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <h2 th:text="${location.designation}">Dexia Art Center</h2>
+
+        <p><strong>Adresse :</strong>
+            <span th:text="${location.address}">50 rue de l'Ecuyer</span>,
+            <a th:href="@{/localities/{id}(id=${location.locality.id})}"
+               th:text="${location.locality}">1000 Bruxelles</a>
+        </p>
+        <p th:if="${location.website}"><strong>Site web :</strong>
+            <a th:href="${location.website}" th:text="${location.website}" target="_blank">site</a>
+        </p>
+        <p th:if="${location.phone}"><strong>Téléphone :</strong>
+            <span th:text="${location.phone}">02/000.00.00</span>
+        </p>
+
+        <nav><a th:href="@{/locations}">Retour à l'index</a></nav>
+    </div>
+</body>
+</html>

@@ -18,6 +18,9 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import java.util.ArrayList;
+import java.util.List;
+import jakarta.persistence.OneToMany;
 
 @Getter
 @Setter
@@ -57,6 +60,10 @@ public class Show {
     @Setter(AccessLevel.NONE)
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+    
+    @Setter(AccessLevel.NONE)
+    @OneToMany(mappedBy = "show")
+    private List<Representation> representations = new ArrayList<>();
 
     public Show(String title, String description, String posterUrl, Location location,
             boolean bookable, double price) {
@@ -73,6 +80,19 @@ public class Show {
         this.slug = SLUGIFY.slugify(title);
     }
 
+    public Show addRepresentation(Representation representation) {
+        if (!representations.contains(representation)) {
+            representations.add(representation);
+            representation.setShow(this);
+        }
+        return this;
+    }
+
+    public Show removeRepresentation(Representation representation) {
+        representations.remove(representation);
+        return this;
+    }
+    
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();

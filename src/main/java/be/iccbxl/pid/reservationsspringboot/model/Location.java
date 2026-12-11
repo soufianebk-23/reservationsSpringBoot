@@ -75,6 +75,23 @@ public class Location {
         return this;
     }
     
+    @Setter(AccessLevel.NONE)
+    @OneToMany(mappedBy = "location")
+    private List<Representation> representations = new ArrayList<>();
+    
+    public Location addRepresentation(Representation representation) {
+        if (!representations.contains(representation)) {
+            representations.add(representation);
+            representation.setLocation(this);
+        }
+        return this;
+    }
+
+    public Location removeRepresentation(Representation representation) {
+        representations.remove(representation);
+        return this;
+    }
+    
     @Override
     public String toString() {
         return designation;

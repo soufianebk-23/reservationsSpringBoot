@@ -29,6 +29,15 @@
         <p th:if="${show.bookable}"><em>Réservable</em></p>
         <p th:unless="${show.bookable}"><em>Non réservable</em></p>
 
+		<h3>Liste des représentations</h3>
+		<ul th:unless="${#lists.isEmpty(show.representations)}">
+		    <li th:each="representation : ${show.representations}">
+		        <a th:href="@{/representations/{id}(id=${representation.id})}"
+		           th:text="${#temporals.format(representation.when, 'dd/MM/yyyy à HH:mm')}">12/10/2012 à 13:30</a>
+		    </li>
+		</ul>
+		<p th:if="${#lists.isEmpty(show.representations)}">Aucune représentation.</p>
+		
         <nav><a th:href="@{/shows}">Retour à l'index</a></nav>
     </div>
 </body>

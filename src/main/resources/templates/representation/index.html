@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/main}">
+<head>
+    <title>Liste des représentations</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <h2 th:text="${title}">Liste des représentations</h2>
+
+        <ul th:unless="${#lists.isEmpty(representations)}">
+            <li th:each="representation : ${representations}">
+                <span th:text="${representation.show.title}">Ayiti</span>
+                <span th:if="${representation.location}"
+                      th:text="|- ${representation.location.designation}|">- Dexia Art Center</span>
+                -
+                <span th:text="${#temporals.format(representation.when, 'dd/MM/yyyy à HH:mm')}">12/10/2012 à 13:30</span>
+                <a th:href="@{/representations/{id}(id=${representation.id})}">View</a>
+            </li>
+        </ul>
+        <p th:if="${#lists.isEmpty(representations)}">Aucune représentation.</p>
+    </div>
+</body>
+</html>

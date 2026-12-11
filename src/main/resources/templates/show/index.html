@@ -14,7 +14,11 @@
                 <span th:text="${show.title}">Ayiti</span>
                 <span th:if="${show.bookable}"
                       th:text="|- ${#numbers.formatDecimal(show.price, 1, 2, 'COMMA')} €|">- 9,00 €</span>
-                <a th:href="@{/shows/{id}(id=${show.id})}">View</a>
+					  <span th:if="${#lists.size(show.representations) == 1}">- 1 représentation</span>
+					  <span th:if="${#lists.size(show.representations) > 1}"
+					        th:text="|- ${#lists.size(show.representations)} représentations|">- 2 représentations</span>
+					  <em th:if="${#lists.isEmpty(show.representations)}">- aucune représentation</em>
+				<a th:href="@{/shows/{id}(id=${show.id})}">View</a>
             </li>
         </ul>
         <p th:if="${#lists.isEmpty(shows)}">Aucun spectacle.</p>

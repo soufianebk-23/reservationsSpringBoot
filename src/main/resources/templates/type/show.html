@@ -8,6 +8,16 @@
 <body>
     <div layout:fragment="content">
         <h2 th:text="${#strings.capitalize(type.type)}">Auteur</h2>
+
+        <h3>Artistes</h3>
+        <ul th:unless="${#lists.isEmpty(type.artists)}">
+            <li th:each="artist : ${type.artists}">
+                <a th:href="@{/artists/{id}(id=${artist.id})}"
+                   th:text="|${artist.firstname} ${artist.lastname}|">Firstname Lastname</a>
+            </li>
+        </ul>
+        <p th:if="${#lists.isEmpty(type.artists)}">Aucun artiste.</p>
+
         <nav><a th:href="@{/types}">Retour à l'index</a></nav>
     </div>
 </body>

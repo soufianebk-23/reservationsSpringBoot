@@ -17,6 +17,22 @@
 
         <p th:if="${show.description}" th:text="${show.description}">Description</p>
 
+        <h3>Distribution</h3>
+
+        <p th:if="${#maps.isEmpty(collaborateurs)}">Aucun artiste renseigné pour ce spectacle.</p>
+
+        <ul th:unless="${#maps.isEmpty(collaborateurs)}">
+            <li th:each="entry : ${collaborateurs}">
+                <strong th:text="${#strings.capitalize(entry.key)} + ' :'">Fonction :</strong>
+                <span th:each="artist, iter : ${entry.value}">
+            <a th:href="@{/artists/{id}(id=${artist.id})}"
+               th:text="${artist.firstname + ' ' + artist.lastname}">Artiste</a><span
+                        th:if="${iter.count < iter.size - 1}">, </span><span
+                        th:if="${iter.count == iter.size - 1}"> et </span>
+        </span>
+            </li>
+        </ul>
+
         <p th:if="${show.location}"><strong>Lieu de création :</strong>
             <a th:href="@{/locations/{id}(id=${show.location.id})}"
                th:text="${show.location.designation}">Dexia Art Center</a>

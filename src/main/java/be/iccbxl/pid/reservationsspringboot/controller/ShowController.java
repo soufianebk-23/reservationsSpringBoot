@@ -10,6 +10,13 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import be.iccbxl.pid.reservationsspringboot.model.Show;
 import be.iccbxl.pid.reservationsspringboot.service.ShowService;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+import be.iccbxl.pid.reservationsspringboot.model.Artist;
+import be.iccbxl.pid.reservationsspringboot.model.ArtistType;
 
 @Controller
 public class ShowController {
@@ -31,6 +38,17 @@ public class ShowController {
         if (show == null) {
             return "redirect:/shows";
         }
+
+        // Regrouper les artistes du spectacle par fonction (auteur, comédien, scénographe)
+        Map<String, List<Artist>> collaborateurs = new TreeMap<>();
+
+        for (ArtistType at : show.getArtistTypes()) {
+            String type = at.getType().getType();
+            collaborateurs.computeIfAbsent(type, k -> new ArrayList<>()).add(at.getArtist());
+        }
+
+        model.addAttribute("collaborateurs", collaborateurs);
+
         model.addAttribute("show", show);
         model.addAttribute("title", "Fiche d'un spectacle");
         return "show/show";

@@ -21,6 +21,7 @@ import lombok.Setter;
 import java.util.ArrayList;
 import java.util.List;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.ManyToMany;
 
 @Getter
 @Setter
@@ -65,6 +66,10 @@ public class Show {
     @OneToMany(mappedBy = "show")
     private List<Representation> representations = new ArrayList<>();
 
+    @Setter(AccessLevel.NONE)
+    @ManyToMany(mappedBy = "shows")
+    private List<ArtistType> artistTypes = new ArrayList<>();
+
     public Show(String title, String description, String posterUrl, Location location,
             boolean bookable, double price) {
         setTitle(title);
@@ -92,7 +97,17 @@ public class Show {
         representations.remove(representation);
         return this;
     }
-    
+
+    public Show addArtistType(ArtistType artistType) {
+        artistType.addShow(this);
+        return this;
+    }
+
+    public Show removeArtistType(ArtistType artistType) {
+        artistType.removeShow(this);
+        return this;
+    }
+
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();

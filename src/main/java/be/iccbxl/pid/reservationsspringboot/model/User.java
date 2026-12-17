@@ -52,6 +52,20 @@ public class User {
     @ManyToMany(mappedBy = "users")
     private List<Role> roles = new ArrayList<>();
 
+    @Setter(AccessLevel.NONE)
+    @ManyToMany(mappedBy = "users")
+    private List<Representation> representations = new ArrayList<>();
+
+    public User addRepresentation(Representation representation) {
+        representation.addUser(this);
+        return this;
+    }
+
+    public User removeRepresentation(Representation representation) {
+        representation.removeUser(this);
+        return this;
+    }
+
     public User addRole(Role role) {
         role.addUser(this);
         return this;

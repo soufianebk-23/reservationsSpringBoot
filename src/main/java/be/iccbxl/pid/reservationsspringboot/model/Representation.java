@@ -13,6 +13,12 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import java.util.ArrayList;
+import java.util.List;
+
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import lombok.AccessLevel;
 
 @Getter
 @Setter
@@ -38,6 +44,29 @@ public class Representation {
     @ManyToOne
     @JoinColumn(name = "location_id", nullable = true)
     private Location location;
+
+    @Setter(AccessLevel.NONE)
+    @ManyToMany
+    @JoinTable(
+            name = "reservations",
+            joinColumns = @JoinColumn(name = "representation_id"),
+            inverseJoinColumns = @JoinColumn(name = "user_id"))
+    private List<User> users = new ArrayList<>();
+
+    public Representation addUser(User user) {
+        if (!users.contains(user)) {
+            users.add(user);
+            user.getRepresentations().add(this);
+        }
+        return this;
+    }
+
+    public Representation removeUser(User user) {
+        if (users.remove(user)) {
+            user.getRepresentations().remove(this);
+        }
+        return this;
+    }
 
     public Representation(Show show, LocalDateTime when, Location location) {
         this.show = show;

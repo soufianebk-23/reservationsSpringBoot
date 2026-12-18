@@ -15,6 +15,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Getter
 @Setter
@@ -29,6 +30,7 @@ public class Type {
 
     private String type;
 
+    @JsonIgnore
     @Setter(AccessLevel.NONE)
     @ManyToMany
     @JoinTable(

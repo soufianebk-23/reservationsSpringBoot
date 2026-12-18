@@ -15,6 +15,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Getter
 @Setter
@@ -35,6 +36,7 @@ public class Artist {
     @Size(min = 2, max = 60, message = "The lastname must be between 2 and 60 characters long.")
     private String lastname;
 
+    @JsonIgnore
     @Setter(AccessLevel.NONE)
     @ManyToMany(mappedBy = "artists")
     private List<Type> types = new ArrayList<>();

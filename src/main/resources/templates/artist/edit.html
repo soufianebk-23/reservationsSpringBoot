@@ -3,38 +3,29 @@
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layouts/main}">
 <head>
-    <title>Modification d'un artiste</title>
-    <style>
-        .fieldError { color: red; }
-    </style>
+    <title>Modifier un artiste</title>
 </head>
 <body>
-    <div layout:fragment="content">
-        <h2 th:text="|${artist.firstname} ${artist.lastname}|">Bob Sull</h2>
-
-        <form th:action="@{/artists/{id}/edit(id=${artist.id})}" th:object="${artist}" th:method="put">
-            <div>
-                <label>Id:</label>
-                <span th:text="${artist.id}">1</span>
-            </div>
-            <div>
-                <label>Firstname:</label>
-                <input type="text" th:field="*{firstname}" maxlength="60" required>
-                <p th:if="${#fields.hasErrors('firstname')}" th:errors="*{firstname}" class="fieldError"></p>
-            </div>
-            <div>
-                <label>Lastname:</label>
-                <input type="text" th:field="*{lastname}" maxlength="60" required>
-                <p th:if="${#fields.hasErrors('lastname')}" th:errors="*{lastname}" class="fieldError"></p>
-            </div>
-            <div>
-                <button type="submit">Modifier</button>
-                <button type="reset">Réinitialiser</button>
-                <a th:href="${back}">Annuler</a>
-            </div>
-        </form>
-
-        <nav><a th:href="@{/artists}">Retour à l'index</a></nav>
+<div layout:fragment="content">
+    <div class="card shadow-sm mx-auto" style="max-width: 500px;">
+        <div class="card-header bg-dark text-white">Modifier un artiste</div>
+        <div class="card-body">
+            <form th:action="@{/artists/{id}/edit(id=${artist.id})}" th:object="${artist}" th:method="put">
+                <div class="mb-3">
+                    <label for="firstname" class="form-label">Prénom</label>
+                    <input type="text" th:field="*{firstname}" class="form-control" maxlength="60" required>
+                    <div class="error small" th:errors="*{firstname}"></div>
+                </div>
+                <div class="mb-3">
+                    <label for="lastname" class="form-label">Nom</label>
+                    <input type="text" th:field="*{lastname}" class="form-control" maxlength="60" required>
+                    <div class="error small" th:errors="*{lastname}"></div>
+                </div>
+                <button type="submit" class="btn btn-warning">Enregistrer</button>
+                <a class="btn btn-outline-dark" th:href="@{/artists/{id}(id=${artist.id})}">Annuler</a>
+            </form>
+        </div>
     </div>
+</div>
 </body>
 </html>

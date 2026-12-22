@@ -1,32 +1,37 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       layout:decorate="~{layouts/main}">
 <head>
     <title>Fiche d'un artiste</title>
 </head>
 <body>
-    <div layout:fragment="content">
-        <h2 th:text="|${artist.firstname} ${artist.lastname}|">Bob Sull</h2>
+<div layout:fragment="content">
+    <div class="card shadow-sm mx-auto" style="max-width: 550px;">
+        <div class="card-body p-4">
+            <h2 class="card-title" th:text="${artist.firstname + ' ' + artist.lastname}">Bob Sull</h2>
 
-        <h3>Fonctions</h3>
-        <ul th:unless="${#lists.isEmpty(artist.types)}">
-            <li th:each="type : ${artist.types}">
-                <a th:href="@{/types/{id}(id=${type.id})}"
+            <h5 class="mt-4">Fonctions</h5>
+            <p th:if="${#lists.isEmpty(artist.types)}">Aucune fonction renseignée.</p>
+            <p th:unless="${#lists.isEmpty(artist.types)}">
+                <a th:each="type : ${artist.types}" class="btn btn-outline-secondary btn-sm me-2"
+                   th:href="@{/types/{id}(id=${type.id})}"
                    th:text="${#strings.capitalize(type.type)}">Auteur</a>
-            </li>
-        </ul>
-        <p th:if="${#lists.isEmpty(artist.types)}">Aucune fonction renseignée.</p>
+            </p>
 
-        <div class="actions">
-            <a th:href="@{/artists/{id}/edit(id=${artist.id})}">Edit</a>
-            <form th:id="|deleteForm-${artist.id}|"
-                  th:action="@{/artists/{id}(id=${artist.id})}" th:method="delete">
-                <a href="#" th:onclick="|if(confirm('Confirm delete artist #${artist.id}')) document.getElementById('deleteForm-${artist.id}').submit(); return false;|">Delete</a>
-            </form>
+            <div class="mt-4">
+                <a class="btn btn-outline-dark" th:href="@{/artists}">Retour aux artistes</a>
+                <th:block sec:authorize="hasRole('ADMIN')">
+                    <a class="btn btn-warning" th:href="@{/artists/{id}/edit(id=${artist.id})}">Modifier</a>
+                    <form class="d-inline" th:action="@{/artists/{id}(id=${artist.id})}" th:method="delete"
+                          onsubmit="return confirm('Supprimer cet artiste ?');">
+                        <button type="submit" class="btn btn-outline-danger">Supprimer</button>
+                    </form>
+                </th:block>
+            </div>
         </div>
-
-        <nav><a th:href="@{/artists}">Retour à l'index</a></nav>
     </div>
+</div>
 </body>
 </html>

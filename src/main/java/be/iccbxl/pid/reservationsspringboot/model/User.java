@@ -17,6 +17,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import jakarta.persistence.OneToMany;
 
 @Getter
 @Setter
@@ -53,18 +54,8 @@ public class User {
     private List<Role> roles = new ArrayList<>();
 
     @Setter(AccessLevel.NONE)
-    @ManyToMany(mappedBy = "users")
-    private List<Representation> representations = new ArrayList<>();
-
-    public User addRepresentation(Representation representation) {
-        representation.addUser(this);
-        return this;
-    }
-
-    public User removeRepresentation(Representation representation) {
-        representation.removeUser(this);
-        return this;
-    }
+    @OneToMany(mappedBy = "user")
+    private List<Reservation> reservations = new ArrayList<>();
 
     public User addRole(Role role) {
         role.addUser(this);

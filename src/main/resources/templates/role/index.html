@@ -3,19 +3,17 @@
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layouts/main}">
 <head>
-    <title>Liste des rôles</title>
+    <title>Rôles</title>
 </head>
 <body>
-    <div layout:fragment="content">
-        <h2 th:text="${title}">Liste des rôles</h2>
+<div layout:fragment="content">
+    <h2 class="mb-4">Rôles</h2>
+    <p th:if="${#lists.isEmpty(roles)}">Aucun rôle.</p>
 
-        <ul th:unless="${#lists.isEmpty(roles)}">
-            <li th:each="role : ${roles}">
-                <span th:text="${role.role}">admin</span>
-                <a th:href="@{/roles/{id}(id=${role.id})}">View</a>
-            </li>
-        </ul>
-        <p th:if="${#lists.isEmpty(roles)}">Aucun rôle.</p>
+    <div class="list-group shadow-sm" th:unless="${#lists.isEmpty(roles)}">
+        <a th:each="role : ${roles}" th:href="@{/roles/{id}(id=${role.id})}"
+           class="list-group-item list-group-item-action" th:text="${#strings.capitalize(role.role)}">Admin</a>
     </div>
+</div>
 </body>
 </html>

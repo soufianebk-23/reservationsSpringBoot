@@ -6,30 +6,34 @@
     <title>Fiche d'un lieu</title>
 </head>
 <body>
-    <div layout:fragment="content">
-        <h2 th:text="${location.designation}">Dexia Art Center</h2>
+<div layout:fragment="content">
+    <div class="card shadow-sm mx-auto" style="max-width: 600px;">
+        <div class="card-body p-4">
+            <h2 class="card-title mb-3" th:text="${location.designation}">Dexia Art Center</h2>
 
-        <p><strong>Adresse :</strong>
-            <span th:text="${location.address}">50 rue de l'Ecuyer</span>,
-            <a th:href="@{/localities/{id}(id=${location.locality.id})}"
-               th:text="${location.locality}">1000 Bruxelles</a>
-        </p>
-        <p th:if="${location.website}"><strong>Site web :</strong>
-            <a th:href="${location.website}" th:text="${location.website}" target="_blank">site</a>
-        </p>
-        <p th:if="${location.phone}"><strong>Téléphone :</strong>
-            <span th:text="${location.phone}">02/000.00.00</span>
-        </p>
-		
-		<h3>Spectacles créés dans ce lieu</h3>
-		<ul th:unless="${#lists.isEmpty(location.shows)}">
-		    <li th:each="show : ${location.shows}">
-		        <a th:href="@{/shows/{id}(id=${show.id})}" th:text="${show.title}">Ayiti</a>
-		    </li>
-		</ul>
-		<p th:if="${#lists.isEmpty(location.shows)}">Aucun spectacle.</p>
-        
-		<nav><a th:href="@{/locations}">Retour à l'index</a></nav>
+            <p><strong>Adresse :</strong>
+                <span th:text="${location.address}">50 rue de l'Ecuyer</span>,
+                <a th:href="@{/localities/{id}(id=${location.locality.id})}"
+                   th:text="${location.locality}">1000 Bruxelles</a>
+            </p>
+            <p th:if="${location.website}"><strong>Site web :</strong>
+                <a th:href="${location.website}" th:text="${location.website}" target="_blank" rel="noopener">site</a>
+            </p>
+            <p th:if="${location.phone}"><strong>Téléphone :</strong>
+                <span th:text="${location.phone}">02/000.00.00</span>
+            </p>
+
+            <h5 class="mt-4">Spectacles créés dans ce lieu</h5>
+            <p th:if="${#lists.isEmpty(location.shows)}">Aucun spectacle.</p>
+            <ul th:unless="${#lists.isEmpty(location.shows)}">
+                <li th:each="show : ${location.shows}">
+                    <a th:href="@{/shows/{id}(id=${show.id})}" th:text="${show.title}">Ayiti</a>
+                </li>
+            </ul>
+
+            <a class="btn btn-outline-dark mt-2" th:href="@{/locations}">Retour aux lieux</a>
+        </div>
     </div>
+</div>
 </body>
 </html>

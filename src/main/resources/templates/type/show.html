@@ -6,19 +6,23 @@
     <title>Fiche d'un type</title>
 </head>
 <body>
-    <div layout:fragment="content">
-        <h2 th:text="${#strings.capitalize(type.type)}">Auteur</h2>
+<div layout:fragment="content">
+    <div class="card shadow-sm mx-auto" style="max-width: 600px;">
+        <div class="card-body p-4">
+            <h2 class="card-title mb-3" th:text="${#strings.capitalize(type.type)}">Auteur</h2>
 
-        <h3>Artistes</h3>
-        <ul th:unless="${#lists.isEmpty(type.artists)}">
-            <li th:each="artist : ${type.artists}">
-                <a th:href="@{/artists/{id}(id=${artist.id})}"
-                   th:text="|${artist.firstname} ${artist.lastname}|">Firstname Lastname</a>
-            </li>
-        </ul>
-        <p th:if="${#lists.isEmpty(type.artists)}">Aucun artiste.</p>
+            <h5>Artistes</h5>
+            <p th:if="${#lists.isEmpty(type.artists)}">Aucun artiste.</p>
+            <ul th:unless="${#lists.isEmpty(type.artists)}">
+                <li th:each="artist : ${type.artists}">
+                    <a th:href="@{/artists/{id}(id=${artist.id})}"
+                       th:text="${artist.firstname + ' ' + artist.lastname}">Bob Sull</a>
+                </li>
+            </ul>
 
-        <nav><a th:href="@{/types}">Retour à l'index</a></nav>
+            <a class="btn btn-outline-dark mt-2" th:href="@{/types}">Retour aux types</a>
+        </div>
     </div>
+</div>
 </body>
 </html>

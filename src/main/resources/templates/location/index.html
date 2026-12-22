@@ -3,20 +3,20 @@
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layouts/main}">
 <head>
-    <title>Liste des lieux</title>
+    <title>Lieux</title>
 </head>
 <body>
-    <div layout:fragment="content">
-        <h2 th:text="${title}">Liste des lieux de spectacle</h2>
+<div layout:fragment="content">
+    <h2 class="mb-4">Lieux de spectacle</h2>
+    <p th:if="${#lists.isEmpty(locations)}">Aucun lieu.</p>
 
-        <ul th:unless="${#lists.isEmpty(locations)}">
-            <li th:each="location : ${locations}">
-                <span th:text="${location.designation}">Dexia Art Center</span>
-                (<span th:text="${location.locality.locality}">Bruxelles</span>)
-                <a th:href="@{/locations/{id}(id=${location.id})}">View</a>
-            </li>
-        </ul>
-        <p th:if="${#lists.isEmpty(locations)}">Aucun lieu.</p>
+    <div class="list-group shadow-sm" th:unless="${#lists.isEmpty(locations)}">
+        <a th:each="location : ${locations}" th:href="@{/locations/{id}(id=${location.id})}"
+           class="list-group-item list-group-item-action d-flex justify-content-between">
+            <strong th:text="${location.designation}">Dexia Art Center</strong>
+            <span class="text-muted" th:text="${location.locality.locality}">Bruxelles</span>
+        </a>
     </div>
+</div>
 </body>
 </html>

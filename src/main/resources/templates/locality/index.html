@@ -3,19 +3,17 @@
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layouts/main}">
 <head>
-    <title>Liste des localités</title>
+    <title>Localités</title>
 </head>
 <body>
-    <div layout:fragment="content">
-        <h2 th:text="${title}">Liste des localités</h2>
+<div layout:fragment="content">
+    <h2 class="mb-4">Localités</h2>
+    <p th:if="${#lists.isEmpty(localities)}">Aucune localité.</p>
 
-        <ul th:unless="${#lists.isEmpty(localities)}">
-            <li th:each="locality : ${localities}">
-                <span th:text="|${locality.postalCode} ${locality.locality}|">1000 Bruxelles</span>
-                <a th:href="@{/localities/{id}(id=${locality.id})}">View</a>
-            </li>
-        </ul>
-        <p th:if="${#lists.isEmpty(localities)}">Aucune localité.</p>
+    <div class="list-group shadow-sm" th:unless="${#lists.isEmpty(localities)}">
+        <a th:each="locality : ${localities}" th:href="@{/localities/{id}(id=${locality.id})}"
+           class="list-group-item list-group-item-action" th:text="${locality}">1000 Bruxelles</a>
     </div>
+</div>
 </body>
 </html>

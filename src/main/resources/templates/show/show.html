@@ -6,57 +6,58 @@
     <title>Fiche d'un spectacle</title>
 </head>
 <body>
-    <div layout:fragment="content">
-        <h2 th:text="${show.title}">Ayiti</h2>
+<div layout:fragment="content">
+    <div class="row g-4">
+        <div class="col-md-5">
+            <img th:if="${show.posterUrl}" th:src="@{'/images/' + ${show.posterUrl}}" th:alt="${show.title}"
+                 class="img-fluid rounded shadow-sm">
+            <div th:unless="${show.posterUrl}" class="bg-secondary rounded" style="height: 250px;"></div>
+        </div>
 
-        <p th:if="${show.posterUrl}">
-            <img th:src="@{'/images/' + ${show.posterUrl}}" th:alt="${show.title}" width="200">
-        </p>
-        <canvas th:unless="${show.posterUrl}" width="200" height="100"
-                style="border:1px solid #000000;"></canvas>
+        <div class="col-md-7">
+            <h2 th:text="${show.title}">Ayiti</h2>
 
-        <p th:if="${show.description}" th:text="${show.description}">Description</p>
+            <p>
+                <strong class="fs-4" th:text="${#numbers.formatDecimal(show.price, 1, 2, 'COMMA')} + ' €'">9,00 €</strong>
+                <span th:if="${show.bookable}" class="badge bg-success ms-2">Réservable</span>
+                <span th:unless="${show.bookable}" class="badge bg-secondary ms-2">Non réservable</span>
+            </p>
 
-        <h3>Distribution</h3>
+            <p th:if="${show.description}" th:text="${show.description}">Description</p>
 
-        <p th:if="${#maps.isEmpty(collaborateurs)}">Aucun artiste renseigné pour ce spectacle.</p>
+            <p th:if="${show.location}"><strong>Lieu de création :</strong>
+                <a th:href="@{/locations/{id}(id=${show.location.id})}"
+                   th:text="${show.location.designation}">Dexia Art Center</a>
+            </p>
 
-        <ul th:unless="${#maps.isEmpty(collaborateurs)}">
-            <li th:each="entry : ${collaborateurs}">
-                <strong th:text="${#strings.capitalize(entry.key)} + ' :'">Fonction :</strong>
-                <span th:each="artist, iter : ${entry.value}">
-            <a th:href="@{/artists/{id}(id=${artist.id})}"
-               th:text="${artist.firstname + ' ' + artist.lastname}">Artiste</a><span
-                        th:if="${iter.count < iter.size - 1}">, </span><span
-                        th:if="${iter.count == iter.size - 1}"> et </span>
-        </span>
-            </li>
-        </ul>
-
-        <p th:if="${show.location}"><strong>Lieu de création :</strong>
-            <a th:href="@{/locations/{id}(id=${show.location.id})}"
-               th:text="${show.location.designation}">Dexia Art Center</a>
-        </p>
-
-        <p><strong>Prix :</strong>
-            <span th:text="${#numbers.formatDecimal(show.price, 1, 2, 'COMMA')} + ' €'">9,00 €</span>
-        </p>
-
-        <p th:if="${show.bookable}"><em>Réservable</em></p>
-        <p th:unless="${show.bookable}"><em>Non réservable</em></p>
-
-        <h3>Liste des représentations</h3>
-        <ul th:unless="${#lists.isEmpty(show.representations)}">
-            <li th:each="representation : ${show.representations}">
-                <a th:href="@{/representations/{id}(id=${representation.id})}"
-                   th:text="${#temporals.format(representation.when, 'dd/MM/yyyy à HH:mm')}">12/10/2012 à 13:30</a>
-                <a th:if="${show.bookable}"
-                   th:href="@{/representations/{id}/book(id=${representation.id})}">Réserver</a>
-            </li>
-		</ul>
-		<p th:if="${#lists.isEmpty(show.representations)}">Aucune représentation.</p>
-		
-        <nav><a th:href="@{/shows}">Retour à l'index</a></nav>
+            <h4 class="mt-4">Distribution</h4>
+            <p th:if="${#maps.isEmpty(collaborateurs)}">Aucun artiste renseigné pour ce spectacle.</p>
+            <ul th:unless="${#maps.isEmpty(collaborateurs)}" class="list-unstyled">
+                <li th:each="entry : ${collaborateurs}">
+                    <strong th:text="${#strings.capitalize(entry.key)} + ' :'">Fonction :</strong>
+                    <th:block th:each="artist, iter : ${entry.value}"><a
+                            th:href="@{/artists/{id}(id=${artist.id})}"
+                            th:text="${artist.firstname + ' ' + artist.lastname}">Artiste</a><span
+                            th:if="${iter.count < iter.size - 1}">, </span><span
+                            th:if="${iter.count == iter.size - 1}"> et </span></th:block>
+                </li>
+            </ul>
+        </div>
     </div>
+
+    <h4 class="mt-5">Représentations</h4>
+    <p th:if="${#lists.isEmpty(show.representations)}">Aucune représentation.</p>
+    <ul th:unless="${#lists.isEmpty(show.representations)}" class="list-group">
+        <li th:each="representation : ${show.representations}"
+            class="list-group-item d-flex justify-content-between align-items-center">
+            <a th:href="@{/representations/{id}(id=${representation.id})}"
+               th:text="${#temporals.format(representation.when, 'dd/MM/yyyy à HH:mm')}">12/10/2012 à 13:30</a>
+            <a th:if="${show.bookable}" class="btn btn-warning btn-sm"
+               th:href="@{/representations/{id}/book(id=${representation.id})}">Réserver</a>
+        </li>
+    </ul>
+
+    <p class="mt-4"><a class="btn btn-outline-dark" th:href="@{/shows}">Retour aux spectacles</a></p>
+</div>
 </body>
 </html>

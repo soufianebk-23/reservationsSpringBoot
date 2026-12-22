@@ -7,29 +7,36 @@
 </head>
 <body>
 <div layout:fragment="content">
-    <h2>Mes réservations</h2>
+    <h2 class="mb-4">Mes réservations</h2>
 
-    <p th:if="${#lists.isEmpty(reservations)}">Vous n'avez aucune réservation.</p>
+    <div th:if="${#lists.isEmpty(reservations)}" class="alert alert-info">
+        Vous n'avez aucune réservation.
+        <a class="alert-link" th:href="@{/shows}">Voir les spectacles</a>
+    </div>
 
-    <table th:unless="${#lists.isEmpty(reservations)}">
-        <thead>
-        <tr>
-            <th>Spectacle</th>
-            <th>Date</th>
-            <th>Places</th>
-            <th colspan="2">Actions</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="reservation : ${reservations}">
-            <td th:text="${reservation.representation.show.title}">Ayiti</td>
-            <td th:text="${#temporals.format(reservation.representation.when, 'dd/MM/yyyy HH:mm')}">12/10/2012 13:30</td>
-            <td th:text="${reservation.places}">3</td>
-            <td><a th:href="@{/reservations/{id}(id=${reservation.id})}">Voir</a></td>
-            <td><a th:href="@{/reservations/{id}/edit(id=${reservation.id})}">Modifier</a></td>
-        </tr>
-        </tbody>
-    </table>
+    <div class="table-responsive" th:unless="${#lists.isEmpty(reservations)}">
+        <table class="table table-hover align-middle bg-white shadow-sm">
+            <thead class="table-dark">
+            <tr>
+                <th>Spectacle</th>
+                <th>Date</th>
+                <th>Places</th>
+                <th class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="reservation : ${reservations}">
+                <td th:text="${reservation.representation.show.title}">Ayiti</td>
+                <td th:text="${#temporals.format(reservation.representation.when, 'dd/MM/yyyy HH:mm')}">12/10/2012 13:30</td>
+                <td th:text="${reservation.places}">3</td>
+                <td class="text-end">
+                    <a class="btn btn-dark btn-sm" th:href="@{/reservations/{id}(id=${reservation.id})}">Voir</a>
+                    <a class="btn btn-outline-dark btn-sm" th:href="@{/reservations/{id}/edit(id=${reservation.id})}">Modifier</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
 </div>
 </body>
 </html>

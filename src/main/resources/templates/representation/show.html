@@ -7,31 +7,31 @@
 </head>
 <body>
 <div layout:fragment="content">
-    <article>
-        <h2 th:text="|Représentation du ${#temporals.format(representation.when, 'dd/MM/yyyy')} à ${#temporals.format(representation.when, 'HH:mm')}|">
-            Représentation du 12/10/2012 à 13:30
-        </h2>
+    <div class="card shadow-sm mx-auto" style="max-width: 550px;">
+        <div class="card-body p-4">
+            <h2 class="card-title">
+                <a class="text-dark" th:href="@{/shows/{id}(id=${representation.show.id})}"
+                   th:text="${representation.show.title}">Ayiti</a>
+            </h2>
+            <p class="text-muted"
+               th:text="${#temporals.format(representation.when, 'dd/MM/yyyy HH:mm')}">12/10/2012 13:30</p>
 
-        <p>
-            <strong>Places réservées :</strong>
-            <span th:text="${representation.placesReservees}">0</span>
-        </p>
+            <p><strong>Lieu :</strong>
+                <span th:if="${representation.location}"
+                      th:text="${representation.location.designation}">Dexia Art Center</span>
+                <span th:if="${representation.location == null and representation.show.location != null}"
+                      th:text="${representation.show.location.designation}">Espace Delvaux</span>
+                <em th:if="${representation.location == null and representation.show.location == null}">à déterminer</em>
+            </p>
+            <p><strong>Places réservées :</strong>
+                <span th:text="${representation.placesReservees}">0</span>
+            </p>
 
-        <p><strong>Spectacle :</strong>
-            <a th:href="@{/shows/{id}(id=${representation.show.id})}"
-               th:text="${representation.show.title}">Ayiti</a>
-        </p>
-
-        <p><strong>Lieu :</strong>
-            <span th:if="${representation.location}"
-                  th:text="${representation.location.designation}">Dexia Art Center</span>
-            <span th:if="${representation.location == null and representation.show.location != null}"
-                  th:text="${representation.show.location.designation}">Espace Delvaux</span>
-            <em th:if="${representation.location == null and representation.show.location == null}">à déterminer</em>
-        </p>
-    </article>
-
-    <nav><a th:href="@{/representations}">Retour à l'index</a></nav>
+            <a th:if="${representation.show.bookable}" class="btn btn-warning"
+               th:href="@{/representations/{id}/book(id=${representation.id})}">Réserver</a>
+            <a class="btn btn-outline-dark" th:href="@{/representations}">Retour aux représentations</a>
+        </div>
+    </div>
 </div>
 </body>
 </html>

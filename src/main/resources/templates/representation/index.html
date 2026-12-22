@@ -3,23 +3,36 @@
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layouts/main}">
 <head>
-    <title>Liste des représentations</title>
+    <title>Représentations</title>
 </head>
 <body>
-    <div layout:fragment="content">
-        <h2 th:text="${title}">Liste des représentations</h2>
+<div layout:fragment="content">
+    <h2 class="mb-4">Représentations</h2>
 
-        <ul th:unless="${#lists.isEmpty(representations)}">
-            <li th:each="representation : ${representations}">
-                <span th:text="${representation.show.title}">Ayiti</span>
-                <span th:if="${representation.location}"
-                      th:text="|- ${representation.location.designation}|">- Dexia Art Center</span>
-                -
-                <span th:text="${#temporals.format(representation.when, 'dd/MM/yyyy à HH:mm')}">12/10/2012 à 13:30</span>
-                <a th:href="@{/representations/{id}(id=${representation.id})}">View</a>
-            </li>
-        </ul>
-        <p th:if="${#lists.isEmpty(representations)}">Aucune représentation.</p>
+    <p th:if="${#lists.isEmpty(representations)}">Aucune représentation pour le moment.</p>
+
+    <div class="table-responsive" th:unless="${#lists.isEmpty(representations)}">
+        <table class="table table-hover align-middle bg-white shadow-sm">
+            <thead class="table-dark">
+            <tr>
+                <th>Spectacle</th>
+                <th>Date</th>
+                <th class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="representation : ${representations}">
+                <td th:text="${representation.show.title}">Ayiti</td>
+                <td th:text="${#temporals.format(representation.when, 'dd/MM/yyyy HH:mm')}">12/10/2012 13:30</td>
+                <td class="text-end">
+                    <a class="btn btn-dark btn-sm" th:href="@{/representations/{id}(id=${representation.id})}">Voir</a>
+                    <a th:if="${representation.show.bookable}" class="btn btn-warning btn-sm"
+                       th:href="@{/representations/{id}/book(id=${representation.id})}">Réserver</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
     </div>
+</div>
 </body>
 </html>

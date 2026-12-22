@@ -38,6 +38,10 @@ public class SpringSecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/artists/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/artists/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/artists/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET,
+                                "/shows", "/shows/*", "/representations", "/representations/*",
+                                "/artists", "/artists/*", "/locations", "/locations/*",
+                                "/types", "/types/*", "/localities", "/localities/*").permitAll()
                         .requestMatchers("/").permitAll()
                         .requestMatchers("/login", "/login**", "/css/**", "/js/**", "/images/**",
                                 "/forgot-password", "/reset-password", "/reset-success",

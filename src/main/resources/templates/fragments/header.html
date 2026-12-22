@@ -15,6 +15,7 @@
             <div sec:authorize="isAuthenticated()">
 				<p>Bonjour <span sec:authentication="principal.username">Bob</span> !</p>
 				<p><a th:href="@{/profile}">Mon profil</a></p>
+                <p><a th:href="@{/reservations}">Mes réservations</a></p>
                 <form th:action="@{/logout}" method="post">
                     <button type="submit">Se déconnecter</button>
                 </form>

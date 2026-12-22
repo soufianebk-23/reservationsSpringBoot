@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/main}">
+<head>
+    <title>Modifier ma réservation</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <h2>Modifier la réservation n° <span th:text="${reservation.id}">1</span></h2>
+
+    <p>
+        <span th:text="${reservation.representation.show.title}">Ayiti</span>,
+        le <span th:text="${#temporals.format(reservation.representation.when, 'dd/MM/yyyy HH:mm')}">12/10/2012 13:30</span>
+    </p>
+
+    <form th:action="@{/reservations/{id}(id=${reservation.id})}" th:method="put">
+        <label for="places">Nombre de places :</label>
+        <input type="number" id="places" name="places" min="1" th:value="${reservation.places}" required>
+        <button type="submit">Enregistrer</button>
+        <a th:href="@{/reservations/{id}(id=${reservation.id})}">Annuler</a>
+    </form>
+</div>
+</body>
+</html>

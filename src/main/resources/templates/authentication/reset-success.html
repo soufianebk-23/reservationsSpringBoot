@@ -1,15 +1,19 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layouts/main}">
 <head>
-    <title>Réinitialisation effectuée</title>
+    <title>Mot de passe modifié</title>
 </head>
 <body>
-    <div layout:fragment="content">
-        <h2>Mot de passe mis à jour</h2>
-        <p>Votre mot de passe a été réinitialisé avec succès.
-           <a th:href="@{/login}">Se connecter</a></p>
+<div layout:fragment="content">
+    <div class="card shadow-sm mx-auto" style="max-width: 420px;">
+        <div class="card-body p-4 text-center">
+            <h2 class="mb-3">Mot de passe modifié</h2>
+            <p>Votre mot de passe a été réinitialisé avec succès.</p>
+            <a class="btn btn-dark" th:href="@{/login}">Se connecter</a>
+        </div>
     </div>
+</div>
 </body>
 </html>

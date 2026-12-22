@@ -7,13 +7,16 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import be.iccbxl.pid.reservationsspringboot.model.Representation;
 import be.iccbxl.pid.reservationsspringboot.model.Reservation;
 import be.iccbxl.pid.reservationsspringboot.model.User;
+import be.iccbxl.pid.reservationsspringboot.repository.RepresentationRepository;
 import be.iccbxl.pid.reservationsspringboot.repository.UserRepository;
 import be.iccbxl.pid.reservationsspringboot.service.ReservationService;
 
@@ -22,10 +25,13 @@ public class ReservationController {
 
     private final ReservationService service;
     private final UserRepository userRepository;
+    private final RepresentationRepository representationRepository;
 
-    public ReservationController(ReservationService service, UserRepository userRepository) {
+    public ReservationController(ReservationService service, UserRepository userRepository,
+                                 RepresentationRepository representationRepository) {
         this.service = service;
         this.userRepository = userRepository;
+        this.representationRepository = representationRepository;
     }
 
     // Liste de mes réservations
@@ -64,6 +70,52 @@ public class ReservationController {
         service.updatePlaces(reservation, places);
         redirAttrs.addFlashAttribute("successMessage", "Réservation modifiée avec succès.");
         return "redirect:/reservations/" + id;
+    }
+
+    // Formulaire de réservation
+    @GetMapping("/representations/{id}/book")
+    public String bookForm(@PathVariable Long id, Model model, RedirectAttributes redirAttrs) {
+        Representation representation = getRepresentation(id);
+
+        if (!representation.getShow().isBookable()) {
+            return notBookable(representation, redirAttrs);
+        }
+
+        model.addAttribute("representation", representation);
+        return "reservation/book";
+    }
+
+    // Enregistrer la réservation
+    @PostMapping("/representations/{id}/book")
+    public String book(@PathVariable Long id, @RequestParam int places,
+                       Principal principal, RedirectAttributes redirAttrs) {
+        Representation representation = getRepresentation(id);
+
+        if (!representation.getShow().isBookable()) {
+            return notBookable(representation, redirAttrs);
+        }
+
+        if (places < 1) {
+            redirAttrs.addFlashAttribute("errorMessage", "Il faut réserver au moins une place.");
+            return "redirect:/representations/" + id + "/book";
+        }
+
+        User user = userRepository.findByLogin(principal.getName());
+        Reservation reservation = service.book(user, representation, places);
+
+        redirAttrs.addFlashAttribute("successMessage", "Réservation confirmée !");
+        return "redirect:/reservations/" + reservation.getId();
+    }
+
+    // Spectacle non réservable : retour à la fiche avec un message
+    private String notBookable(Representation representation, RedirectAttributes redirAttrs) {
+        redirAttrs.addFlashAttribute("errorMessage", "Ce spectacle n'est pas réservable.");
+        return "redirect:/shows/" + representation.getShow().getId();
+    }
+
+    private Representation getRepresentation(Long id) {
+        return representationRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Représentation introuvable"));
     }
 
     // Vérifie que la réservation existe et appartient à l'utilisateur connecté

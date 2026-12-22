@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import be.iccbxl.pid.reservationsspringboot.model.Reservation;
 import be.iccbxl.pid.reservationsspringboot.model.User;
 import be.iccbxl.pid.reservationsspringboot.repository.ReservationRepository;
+import be.iccbxl.pid.reservationsspringboot.model.Representation;
 
 @Service
 public class ReservationService {
@@ -28,5 +29,8 @@ public class ReservationService {
     public void updatePlaces(Reservation reservation, int places) {
         reservation.setPlaces(places);
         repository.save(reservation);
+    }
+    public Reservation book(User user, Representation representation, int places) {
+        return repository.save(new Reservation(user, representation, places));
     }
 }

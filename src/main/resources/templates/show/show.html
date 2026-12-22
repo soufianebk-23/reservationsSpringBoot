@@ -39,18 +39,20 @@
         </p>
 
         <p><strong>Prix :</strong>
-            <span th:text="|${#numbers.formatDecimal(show.price, 1, 2, 'COMMA')} €|">9,00 €</span>
+            <span th:text="${#numbers.formatDecimal(show.price, 1, 2, 'COMMA')} + ' €'">9,00 €</span>
         </p>
 
         <p th:if="${show.bookable}"><em>Réservable</em></p>
         <p th:unless="${show.bookable}"><em>Non réservable</em></p>
 
-		<h3>Liste des représentations</h3>
-		<ul th:unless="${#lists.isEmpty(show.representations)}">
-		    <li th:each="representation : ${show.representations}">
-		        <a th:href="@{/representations/{id}(id=${representation.id})}"
-		           th:text="${#temporals.format(representation.when, 'dd/MM/yyyy à HH:mm')}">12/10/2012 à 13:30</a>
-		    </li>
+        <h3>Liste des représentations</h3>
+        <ul th:unless="${#lists.isEmpty(show.representations)}">
+            <li th:each="representation : ${show.representations}">
+                <a th:href="@{/representations/{id}(id=${representation.id})}"
+                   th:text="${#temporals.format(representation.when, 'dd/MM/yyyy à HH:mm')}">12/10/2012 à 13:30</a>
+                <a th:if="${show.bookable}"
+                   th:href="@{/representations/{id}/book(id=${representation.id})}">Réserver</a>
+            </li>
 		</ul>
 		<p th:if="${#lists.isEmpty(show.representations)}">Aucune représentation.</p>
 		

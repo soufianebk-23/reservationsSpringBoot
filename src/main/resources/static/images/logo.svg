@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Réservations">
+    <g transform="rotate(-12 32 32)">
+        <path fill="#ffc107" d="M8 16H56a4 4 0 0 1 4 4v7a5 5 0 0 0 0 10v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-7a5 5 0 0 0 0-10v-7a4 4 0 0 1 4-4z"/>
+        <path stroke="#212529" stroke-width="2" stroke-dasharray="4 3" d="M44 19v27"/>
+        <path fill="#212529" d="M24 23l2.23 5.93 6.33.29-4.95 3.95 1.68 6.11L24 35.8l-5.29 3.48 1.68-6.11-4.95-3.95 6.33-.29z"/>
+    </g>
+</svg>

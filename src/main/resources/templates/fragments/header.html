@@ -3,38 +3,60 @@
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="utf-8">
-    <title>Header fragment</title>
+    <title>Header</title>
 </head>
 <body>
-    <header th:fragment="header">
-        <div style="float:right">
-            <p sec:authorize="!isAuthenticated()">Vous n'êtes pas connecté.<br>
-                <a th:href="@{/login}">Se connecter</a><br>
-                <a th:href="@{/register}">S'inscrire</a>
-            </p>
-            <div sec:authorize="isAuthenticated()">
-				<p>Bonjour <span sec:authentication="principal.username">Bob</span> !</p>
-				<p><a th:href="@{/profile}">Mon profil</a></p>
-                <p><a th:href="@{/reservations}">Mes réservations</a></p>
-                <form th:action="@{/logout}" method="post">
-                    <button type="submit">Se déconnecter</button>
-                </form>
+<header th:fragment="header">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand fw-bold" th:href="@{/}">Réservations</a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#menu" aria-controls="menu" aria-label="Menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="menu">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" th:href="@{/shows}">Spectacles</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/representations}">Représentations</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/artists}">Artistes</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/locations}">Lieux</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Plus</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" th:href="@{/types}">Types</a></li>
+                            <li><a class="dropdown-item" th:href="@{/localities}">Localités</a></li>
+                            <li><a class="dropdown-item" th:href="@{/roles}">Rôles</a></li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <div sec:authorize="!isAuthenticated()">
+                    <a class="btn btn-outline-light btn-sm" th:href="@{/login}">Se connecter</a>
+                    <a class="btn btn-warning btn-sm" th:href="@{/register}">S'inscrire</a>
+                </div>
+
+                <ul class="navbar-nav" sec:authorize="isAuthenticated()">
+                    <li class="nav-item"><a class="nav-link" th:href="@{/reservations}">Mes réservations</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            Bonjour <span sec:authentication="name">Bob</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" th:href="@{/profile}">Mon profil</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form th:action="@{/logout}" method="post">
+                                    <button type="submit" class="dropdown-item">Se déconnecter</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
             </div>
         </div>
-
-        <h1><a th:href="@{/}">Réservations</a></h1>
-        <nav>
-            <ul>
-                <li><a th:href="@{/}">Home</a></li>
-                <li><a th:href="@{/artists}">Artists</a></li>
-				<li><a th:href="@{/types}">Types</a></li>
-				<li><a th:href="@{/localities}">Localities</a></li>
-				<li><a th:href="@{/locations}">Locations</a></li>
-				<li><a th:href="@{/shows}">Shows</a></li>
-				<li><a th:href="@{/representations}">Representations</a></li>
-				<li><a th:href="@{/roles}">Roles</a></li>
-            </ul>
-        </nav>
-    </header>
+    </nav>
+</header>
 </body>
 </html>

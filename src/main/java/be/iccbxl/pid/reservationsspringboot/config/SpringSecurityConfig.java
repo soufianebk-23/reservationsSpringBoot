@@ -31,6 +31,7 @@ public class SpringSecurityConfig {
                         // API
                         .requestMatchers(HttpMethod.GET, "/api/artists", "/api/artists/**").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
 
                         // Site web
 

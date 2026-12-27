@@ -11,7 +11,7 @@
         <div class="card-body p-4">
             <h2 class="mb-4 text-center">Inscription</h2>
 
-            <form th:action="@{/register}" th:object="${user}" method="post">
+            <form id="register-form" th:action="@{/register}" th:object="${user}" method="post">
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label for="firstname" class="form-label">Prénom</label>
@@ -28,6 +28,7 @@
                 <div class="mb-3">
                     <label for="email" class="form-label">Email</label>
                     <input type="email" th:field="*{email}" class="form-control" required>
+                    <div id="email-feedback"></div>
                     <div class="error small" th:errors="*{email}"></div>
                 </div>
 
@@ -35,6 +36,7 @@
                     <div class="col-md-6 mb-3">
                         <label for="login" class="form-label">Login</label>
                         <input type="text" th:field="*{login}" class="form-control" required>
+                        <div id="login-feedback"></div>
                         <div class="error small" th:errors="*{login}"></div>
                     </div>
                     <div class="col-md-6 mb-3">
@@ -53,24 +55,113 @@
                     <div class="col-md-6 mb-3">
                         <label for="password" class="form-label">Mot de passe</label>
                         <input type="password" th:field="*{password}" class="form-control" required>
+                        <div id="password-feedback"></div>
                         <div class="error small" th:errors="*{password}"></div>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label for="confirmPassword" class="form-label">Confirmer le mot de passe</label>
                         <input type="password" th:field="*{confirmPassword}" class="form-control" required>
+                        <div id="confirmPassword-feedback"></div>
                         <div class="error small" th:errors="*{confirmPassword}"></div>
                     </div>
                 </div>
 
-                <p class="form-text">8 caractères minimum, avec une majuscule, une minuscule, un chiffre et un caractère spécial.</p>
                 <div class="error mb-3" th:errors="*{global}"></div>
 
-                <button type="submit" class="btn btn-warning w-100">S'inscrire</button>
+                <button type="submit" id="register-button" class="btn btn-warning w-100">S'inscrire</button>
             </form>
 
             <p class="mt-3 mb-0 text-center">Déjà inscrit ? <a th:href="@{/login}">Se connecter</a></p>
         </div>
     </div>
 </div>
+
+<th:block layout:fragment="scripts">
+    <script>
+        const form = document.getElementById('register-form');
+        const button = document.getElementById('register-button');
+        const state = { login: false, email: false, password: false, confirmPassword: false };
+        const timers = {};
+        const field = id => document.getElementById(id);
+
+        // Le bouton n'est actif que si tout est valide
+        function refreshButton() {
+            button.disabled = !(Object.values(state).every(Boolean) && form.checkValidity());
+        }
+
+        // Affiche le résultat sous un champ
+        function showResult(id, valid, message) {
+            field(id).classList.toggle('is-valid', valid);
+            field(id).classList.toggle('is-invalid', !valid);
+
+            const feedback = field(id + '-feedback');
+            feedback.textContent = message;
+            feedback.className = 'small ' + (valid ? 'text-success' : 'text-danger');
+
+            state[id] = valid;
+            refreshButton();
+        }
+
+        // Login et email : on demande au serveur s'ils sont libres
+        function checkOnServer(id, isFormatValid, formatMessage) {
+            field(id).addEventListener('input', () => {
+                clearTimeout(timers[id]);
+                state[id] = false;
+                refreshButton();
+
+                const value = field(id).value.trim();
+                if (!isFormatValid(value)) {
+                    showResult(id, false, formatMessage);
+                    return;
+                }
+
+                // On attend 400 ms sans frappe avant d'interroger le serveur
+                timers[id] = setTimeout(async () => {
+                    try {
+                        const response = await fetch('/api/availability/' + id + '?value=' + encodeURIComponent(value));
+                        const data = await response.json();
+                        if (field(id).value.trim() === value) {
+                            showResult(id, data.available, data.available ? 'Disponible' : 'Déjà utilisé');
+                        }
+                    } catch (error) {
+                        // Serveur injoignable : la vérification se fera à l'envoi
+                        state[id] = true;
+                        refreshButton();
+                    }
+                }, 400);
+            });
+        }
+
+        function checkPasswords() {
+            const password = field('password').value;
+            const confirmation = field('confirmPassword').value;
+            const strong = password.length >= 8 && /[a-z]/.test(password) && /[A-Z]/.test(password)
+                && /[0-9]/.test(password) && /[^A-Za-z0-9]/.test(password);
+
+            showResult('password', strong, strong ? 'Mot de passe valide'
+                : '8 caractères minimum, avec une majuscule, une minuscule, un chiffre et un caractère spécial');
+
+            if (confirmation !== '') {
+                const same = password === confirmation;
+                showResult('confirmPassword', same, same ? 'Les mots de passe correspondent'
+                    : 'Les mots de passe ne correspondent pas');
+            }
+        }
+
+        checkOnServer('login', value => value.length >= 4 && value.length <= 20, 'Entre 4 et 20 caractères');
+        checkOnServer('email', () => field('email').checkValidity(), 'Email invalide');
+        field('password').addEventListener('input', checkPasswords);
+        field('confirmPassword').addEventListener('input', checkPasswords);
+        form.addEventListener('input', refreshButton);
+
+        // Après une erreur du serveur, on revérifie les champs déjà remplis
+        ['login', 'email'].forEach(id => {
+            if (field(id).value !== '') {
+                field(id).dispatchEvent(new Event('input'));
+            }
+        });
+        refreshButton();
+    </script>
+</th:block>
 </body>
 </html>

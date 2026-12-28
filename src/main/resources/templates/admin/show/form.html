@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/main}">
+<head>
+    <title>Spectacle</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="card shadow-sm mx-auto" style="max-width: 650px;">
+        <div class="card-header bg-dark text-white"
+             th:text="${showId == null ? 'Ajouter un spectacle' : 'Modifier le spectacle'}">Spectacle</div>
+        <div class="card-body">
+            <form th:object="${showForm}"
+                  th:action="${showId == null} ? @{/admin/shows} : @{/admin/shows/{id}(id=${showId})}"
+                  th:method="${showId == null ? 'post' : 'put'}">
+
+                <div class="mb-3">
+                    <label for="title" class="form-label">Titre</label>
+                    <input type="text" th:field="*{title}" class="form-control" maxlength="60" required>
+                    <div class="error small" th:errors="*{title}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea th:field="*{description}" class="form-control" rows="4" maxlength="2000"></textarea>
+                    <div class="error small" th:errors="*{description}"></div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-8 mb-3">
+                        <label for="locationId" class="form-label">Lieu</label>
+                        <select th:field="*{locationId}" class="form-select">
+                            <option value="">Aucun</option>
+                            <option th:each="loc : ${locations}" th:value="${loc.id}" th:text="${loc.designation}">Lieu</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label for="price" class="form-label">Prix (€)</label>
+                        <input type="number" th:field="*{price}" class="form-control" min="0" step="0.01" required>
+                        <div class="error small" th:errors="*{price}"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="posterUrl" class="form-label">Fichier de l'affiche (dans static/images)</label>
+                    <input type="text" th:field="*{posterUrl}" class="form-control" placeholder="ayiti.jpg" maxlength="255">
+                    <div class="error small" th:errors="*{posterUrl}"></div>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input type="checkbox" id="bookable" th:field="*{bookable}" class="form-check-input">
+                    <label for="bookable" class="form-check-label">Réservable</label>
+                </div>
+
+                <button type="submit" class="btn btn-warning">Enregistrer</button>
+                <a class="btn btn-outline-dark" th:href="@{/admin/shows}">Annuler</a>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

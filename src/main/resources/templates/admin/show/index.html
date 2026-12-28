@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/main}">
+<head>
+    <title>Gestion des spectacles</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">Gestion des spectacles</h2>
+        <div>
+            <a class="btn btn-outline-dark" th:href="@{/admin/shows/export}">Exporter en CSV</a>
+            <a class="btn btn-warning" th:href="@{/admin/shows/create}">Ajouter un spectacle</a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle bg-white shadow-sm">
+            <thead class="table-dark">
+            <tr>
+                <th>Titre</th>
+                <th>Lieu</th>
+                <th>Prix</th>
+                <th>Réservable</th>
+                <th class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="show : ${shows}">
+                <td><a class="text-dark" th:href="@{/shows/{id}(id=${show.id})}" th:text="${show.title}">Ayiti</a></td>
+                <td th:text="${show.location != null ? show.location.designation : 'Aucun'}">Lieu</td>
+                <td class="text-nowrap" th:text="${#numbers.formatDecimal(show.price, 1, 2, 'COMMA')} + ' €'">9,00 €</td>
+                <td th:text="${show.bookable ? 'Oui' : 'Non'}">Oui</td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-outline-dark btn-sm" th:href="@{/admin/shows/{id}/edit(id=${show.id})}">Modifier</a>
+                    <form class="d-inline" th:action="@{/admin/shows/{id}(id=${show.id})}" th:method="delete"
+                          onsubmit="return confirm('Supprimer ce spectacle ?');">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

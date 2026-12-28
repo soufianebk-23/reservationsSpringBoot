@@ -27,7 +27,7 @@
                 <span th:text="${representation.placesReservees}">0</span>
             </p>
 
-            <a th:if="${representation.show.bookable}" class="btn btn-warning"
+            <a th:if="${representation.bookable}" class="btn btn-warning"
                th:href="@{/representations/{id}/book(id=${representation.id})}">Réserver</a>
             <a class="btn btn-outline-dark" th:href="@{/representations}">Retour aux représentations</a>
         </div>

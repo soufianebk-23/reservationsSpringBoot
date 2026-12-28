@@ -33,6 +33,7 @@
                 <td class="text-nowrap" th:text="${#numbers.formatDecimal(show.price, 1, 2, 'COMMA')} + ' €'">9,00 €</td>
                 <td th:text="${show.bookable ? 'Oui' : 'Non'}">Oui</td>
                 <td class="text-end text-nowrap">
+                    <a class="btn btn-dark btn-sm" th:href="@{/admin/shows/{id}/representations(id=${show.id})}">Dates</a>
                     <a class="btn btn-outline-dark btn-sm" th:href="@{/admin/shows/{id}/edit(id=${show.id})}">Modifier</a>
                     <form class="d-inline" th:action="@{/admin/shows/{id}(id=${show.id})}" th:method="delete"
                           onsubmit="return confirm('Supprimer ce spectacle ?');">

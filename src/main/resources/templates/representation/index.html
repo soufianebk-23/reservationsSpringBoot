@@ -26,7 +26,7 @@
                 <td th:text="${#temporals.format(representation.when, 'dd/MM/yyyy HH:mm')}">12/10/2012 13:30</td>
                 <td class="text-end">
                     <a class="btn btn-dark btn-sm" th:href="@{/representations/{id}(id=${representation.id})}">Voir</a>
-                    <a th:if="${representation.show.bookable}" class="btn btn-warning btn-sm"
+                    <a th:if="${representation.bookable}" class="btn btn-warning btn-sm"
                        th:href="@{/representations/{id}/book(id=${representation.id})}">Réserver</a>
                 </td>
             </tr>

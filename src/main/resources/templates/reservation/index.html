@@ -31,7 +31,7 @@
                 <td th:text="${reservation.places}">3</td>
                 <td class="text-end">
                     <a class="btn btn-dark btn-sm" th:href="@{/reservations/{id}(id=${reservation.id})}">Voir</a>
-                    <a class="btn btn-outline-dark btn-sm" th:href="@{/reservations/{id}/edit(id=${reservation.id})}">Modifier</a>
+                    <a th:if="${reservation.representation.upcoming}" class="btn btn-outline-dark btn-sm" th:href="@{/reservations/{id}/edit(id=${reservation.id})}">Modifier</a>
                 </td>
             </tr>
             </tbody>

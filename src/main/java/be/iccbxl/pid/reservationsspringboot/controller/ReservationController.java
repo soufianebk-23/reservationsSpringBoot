@@ -51,8 +51,14 @@ public class ReservationController {
 
     // Formulaire de modification
     @GetMapping("/reservations/{id}/edit")
-    public String edit(@PathVariable Long id, Model model, Principal principal) {
-        model.addAttribute("reservation", getMyReservation(id, principal));
+    public String edit(@PathVariable Long id, Model model, Principal principal, RedirectAttributes redirAttrs) {
+        Reservation reservation = getMyReservation(id, principal);
+
+        if (!reservation.getRepresentation().isUpcoming()) {
+            return tooLate(id, redirAttrs);
+        }
+
+        model.addAttribute("reservation", reservation);
         return "reservation/edit";
     }
 
@@ -61,6 +67,10 @@ public class ReservationController {
     public String update(@PathVariable Long id, @RequestParam int places,
                          Principal principal, RedirectAttributes redirAttrs) {
         Reservation reservation = getMyReservation(id, principal);
+
+        if (!reservation.getRepresentation().isUpcoming()) {
+            return tooLate(id, redirAttrs);
+        }
 
         if (places < 1) {
             redirAttrs.addFlashAttribute("errorMessage", "Il faut réserver au moins une place.");
@@ -77,7 +87,7 @@ public class ReservationController {
     public String bookForm(@PathVariable Long id, Model model, RedirectAttributes redirAttrs) {
         Representation representation = getRepresentation(id);
 
-        if (!representation.getShow().isBookable()) {
+        if (!representation.isBookable()) {
             return notBookable(representation, redirAttrs);
         }
 
@@ -91,7 +101,7 @@ public class ReservationController {
                        Principal principal, RedirectAttributes redirAttrs) {
         Representation representation = getRepresentation(id);
 
-        if (!representation.getShow().isBookable()) {
+        if (!representation.isBookable()) {
             return notBookable(representation, redirAttrs);
         }
 
@@ -107,10 +117,15 @@ public class ReservationController {
         return "redirect:/reservations/" + reservation.getId();
     }
 
-    // Spectacle non réservable : retour à la fiche avec un message
+    // Date passée ou spectacle non réservable : retour à la fiche avec un message
     private String notBookable(Representation representation, RedirectAttributes redirAttrs) {
-        redirAttrs.addFlashAttribute("errorMessage", "Ce spectacle n'est pas réservable.");
+        redirAttrs.addFlashAttribute("errorMessage", "Cette représentation n'est pas réservable.");
         return "redirect:/shows/" + representation.getShow().getId();
+    }
+
+    private String tooLate(Long id, RedirectAttributes redirAttrs) {
+        redirAttrs.addFlashAttribute("errorMessage", "Cette représentation est passée, elle ne peut plus être modifiée.");
+        return "redirect:/reservations/" + id;
     }
 
     private Representation getRepresentation(Long id) {

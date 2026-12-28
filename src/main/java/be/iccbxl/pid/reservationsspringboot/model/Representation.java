@@ -55,6 +55,16 @@ public class Representation {
         this.location = location;
     }
 
+    /** La représentation n'a pas encore eu lieu */
+    public boolean isUpcoming() {
+        return when != null && when.isAfter(LocalDateTime.now());
+    }
+
+    /** Réservable : spectacle réservable et date future */
+    public boolean isBookable() {
+        return isUpcoming() && show.isBookable();
+    }
+
     /** Nombre total de places réservées */
     public int getPlacesReservees() {
         return reservations.stream().mapToInt(Reservation::getPlaces).sum();

@@ -52,7 +52,8 @@
             class="list-group-item d-flex justify-content-between align-items-center">
             <a th:href="@{/representations/{id}(id=${representation.id})}"
                th:text="${#temporals.format(representation.when, 'dd/MM/yyyy à HH:mm')}">12/10/2012 à 13:30</a>
-            <a th:if="${show.bookable}" class="btn btn-warning btn-sm"
+            <span th:unless="${representation.upcoming}" class="badge bg-secondary">Passée</span>
+            <a th:if="${representation.bookable}" class="btn btn-warning btn-sm"
                th:href="@{/representations/{id}/book(id=${representation.id})}">Réserver</a>
         </li>
     </ul>

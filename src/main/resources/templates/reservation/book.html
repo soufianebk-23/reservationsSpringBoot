@@ -17,12 +17,12 @@
                 <span th:text="${#numbers.formatDecimal(representation.show.price, 1, 2, 'COMMA')} + ' €'">9,00 €</span>
             </p>
 
-            <form th:action="@{/representations/{id}/book(id=${representation.id})}" method="post">
+            <form th:action="@{/cart/items/{id}(id=${representation.id})}" method="post">
                 <div class="mb-3">
                     <label for="places" class="form-label">Nombre de places</label>
                     <input type="number" id="places" name="places" min="1" value="1" class="form-control" required>
                 </div>
-                <button type="submit" class="btn btn-warning">Confirmer la réservation</button>
+                <button type="submit" class="btn btn-warning">Ajouter au panier</button>
                 <a class="btn btn-outline-dark" th:href="@{/shows/{id}(id=${representation.show.id})}">Annuler</a>
             </form>
         </div>

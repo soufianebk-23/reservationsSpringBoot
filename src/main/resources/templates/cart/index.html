@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/main}">
+<head>
+    <title>Mon panier</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <h2 class="mb-4">Mon panier</h2>
+
+    <div th:if="${#lists.isEmpty(lines)}" class="alert alert-info">
+        Votre panier est vide.
+        <a class="alert-link" th:href="@{/shows}">Voir les spectacles</a>
+    </div>
+
+    <div th:unless="${#lists.isEmpty(lines)}">
+        <div class="table-responsive">
+            <table class="table align-middle bg-white shadow-sm">
+                <thead class="table-dark">
+                <tr>
+                    <th>Spectacle</th>
+                    <th>Date</th>
+                    <th>Places</th>
+                    <th class="text-end">Total</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="line : ${lines}">
+                    <td th:text="${line.representation.show.title}">Ayiti</td>
+                    <td th:text="${#temporals.format(line.representation.when, 'dd/MM/yyyy HH:mm')}">12/03/2027 20:30</td>
+                    <td>
+                        <form class="d-flex gap-2" th:action="@{/cart/items/{id}(id=${line.representation.id})}" th:method="put">
+                            <input type="number" name="places" min="1" max="20" th:value="${line.places}"
+                                   class="form-control form-control-sm" style="width: 75px;" aria-label="Places" required>
+                            <button type="submit" class="btn btn-outline-dark btn-sm">Modifier</button>
+                        </form>
+                    </td>
+                    <td class="text-end text-nowrap" th:text="${#numbers.formatDecimal(line.total, 1, 2, 'COMMA')} + ' €'">18,00 €</td>
+                    <td class="text-end">
+                        <form th:action="@{/cart/items/{id}(id=${line.representation.id})}" th:method="delete">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Retirer</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="fs-4 text-end"><strong>Total :</strong>
+            <span th:text="${#numbers.formatDecimal(total, 1, 2, 'COMMA')} + ' €'">18,00 €</span>
+        </p>
+
+        <div class="d-flex justify-content-between">
+            <a class="btn btn-outline-dark" th:href="@{/shows}">Continuer mes achats</a>
+            <a class="btn btn-warning" th:href="@{/cart/checkout}">Passer la commande</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

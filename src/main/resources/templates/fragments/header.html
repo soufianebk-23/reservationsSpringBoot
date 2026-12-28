@@ -33,7 +33,9 @@
                         </ul>
                     </li>
                 </ul>
-
+                <a class="nav-link text-white me-3" th:href="@{/cart}">Panier
+                    <span th:if="${@cart.count > 0}" class="badge bg-warning text-dark" th:text="${@cart.count}">2</span>
+                </a>
                 <div sec:authorize="!isAuthenticated()">
                     <a class="btn btn-outline-light btn-sm" th:href="@{/login}">Se connecter</a>
                     <a class="btn btn-warning btn-sm" th:href="@{/register}">S'inscrire</a>

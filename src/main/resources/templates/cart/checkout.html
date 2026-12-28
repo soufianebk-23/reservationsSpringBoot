@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/main}">
+<head>
+    <title>Récapitulatif</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="card shadow-sm mx-auto" style="max-width: 650px;">
+        <div class="card-header bg-dark text-white">Récapitulatif de la commande</div>
+        <div class="card-body">
+            <ul class="list-group mb-3">
+                <li th:each="line : ${lines}" class="list-group-item d-flex justify-content-between">
+                    <div>
+                        <strong th:text="${line.representation.show.title}">Ayiti</strong><br>
+                        <span class="text-muted" th:text="${#temporals.format(line.representation.when, 'dd/MM/yyyy HH:mm')}">12/03/2027 20:30</span><br>
+                        <span th:text="${line.places} + ' place(s)'">2 place(s)</span>
+                    </div>
+                    <span th:text="${#numbers.formatDecimal(line.total, 1, 2, 'COMMA')} + ' €'">18,00 €</span>
+                </li>
+            </ul>
+
+            <p class="fs-4 text-end"><strong>Total :</strong>
+                <span th:text="${#numbers.formatDecimal(total, 1, 2, 'COMMA')} + ' €'">18,00 €</span>
+            </p>
+
+            <form th:action="@{/cart/checkout}" method="post" class="d-flex justify-content-between">
+                <a class="btn btn-outline-dark" th:href="@{/cart}">Retour au panier</a>
+                <button type="submit" class="btn btn-warning">Confirmer la commande</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

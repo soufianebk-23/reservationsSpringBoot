@@ -48,7 +48,8 @@ public class SpringSecurityConfig {
                         .requestMatchers("/login", "/login**", "/css/**", "/js/**", "/images/**",
                                 "/forgot-password", "/reset-password", "/reset-success",
                                 "/register", "/error").permitAll()
-                        .requestMatchers("/admin").hasRole("ADMIN")
+                        .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
                         .requestMatchers("/user").hasRole("MEMBER")
                         .anyRequest().authenticated()
                 )

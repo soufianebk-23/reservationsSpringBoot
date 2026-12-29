@@ -1,26 +1,43 @@
-# Projet Réservations – Spring Boot 3
+# Projet Réservations (Spring Boot 3)
 
 Application web de réservation de spectacles réalisée dans le cadre de l'UE
 **Projet d'intégration de développement** (ICC Bruxelles).
 
-Cette version correspond au **Starter Kit** (chapitres 1 à 4 du roadmap).
-
 ## Fonctionnalités
 
-- Gestion des artistes : liste, fiche, création, modification, suppression
-- Messages de notification (succès / erreur)
-- Authentification avec Spring Security (mots de passe chiffrés avec BCrypt)
-- Connexion et déconnexion
-- Mot de passe oublié avec envoi d'un email de réinitialisation
-- Inscription avec validation du mot de passe
+### Visiteur
+
+- Catalogue des spectacles avec recherche et pagination
+- Consultation des représentations, des artistes et des lieux
+- Panier (sans être connecté)
+- Inscription avec vérification du login et de l'email en direct, et email de confirmation
+
+### Membre
+
+- Connexion, déconnexion et mot de passe oublié (email de réinitialisation)
 - Page de profil : consultation, modification, suppression du compte
+- Commande avec choix de la remise des tickets (par email ou au guichet)
+- Paiement en ligne avec Stripe (carte bancaire, Bancontact)
+- Historique des commandes et reprise d'un paiement en attente
+- Consultation de ses réservations
+
+### Administrateur
+
+- Gestion des spectacles, des représentations et des artistes
+- Export des spectacles en CSV
+
+### API REST
+
+- Gestion des artistes (HATEOAS), avec les modifications réservées aux administrateurs
+- Documentation Swagger : http://localhost:8080/swagger-ui/index.html
 
 ## Technologies
 
 - Java 21
-- Spring Boot 3.5.6 (Web, Data JPA, Security, Validation, Mail)
-- Thymeleaf et Thymeleaf Layout Dialect
+- Spring Boot 3.5.6 (Web, Data JPA, Security, Validation, Mail, HATEOAS)
+- Thymeleaf, Thymeleaf Layout Dialect et Bootstrap 5
 - MariaDB 10.4 et Flyway
+- Stripe (paiement) et Mailtrap (emails de test)
 - Maven
 
 ## Installation
@@ -28,21 +45,38 @@ Cette version correspond au **Starter Kit** (chapitres 1 à 4 du roadmap).
 1. Créer une base de données MariaDB/MySQL nommée `reservations` (utf8mb4).
 2. Copier `.env.example` en `.env` et compléter les valeurs :
 ```
-   DB_USERNAME=root
-   DB_PASSWORD=
-   MAIL_USERNAME=...
-   MAIL_PASSWORD=...
+DB_USERNAME=root
+DB_PASSWORD=
+MAIL_USERNAME=...
+MAIL_PASSWORD=...
+STRIPE_SECRET_KEY=...
 ```
 3. Lancer l'application :
 ```
-   mvn spring-boot:run
+mvn spring-boot:run
 ```
 4. Ouvrir http://localhost:8080
 
 Les tables et les données de test sont créées automatiquement par Flyway au démarrage.
 
+La clé Stripe doit être une clé de **test**. Sans clé, garder la valeur de `.env.example` :
+le site fonctionne, sauf le paiement.
+
+## Tester le paiement
+
+Sur la page de Stripe, utiliser la carte de test :
+
+| Champ  | Valeur                      |
+|--------|-----------------------------|
+| Numéro | `4242 4242 4242 4242`       |
+| Date   | une date future (ex. 12/30) |
+| CVC    | `123`                       |
+
+Aucun argent réel n'est débité.
+
 ## Comptes de test
-" Comptes de démonstration, données de test uniquement "
+
+Comptes de démonstration, données de test uniquement.
 
 | Login  | Mot de passe | Rôle   |
 |--------|--------------|--------|
@@ -51,4 +85,4 @@ Les tables et les données de test sont créées automatiquement par Flyway au d
 
 ## Auteur
 
-Soufiane Benktib – Bachelier en Informatique, ICC Bruxelles
+Soufiane Benktib, Bachelier en Informatique, ICC Bruxelles

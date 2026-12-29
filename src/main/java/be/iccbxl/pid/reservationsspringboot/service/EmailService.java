@@ -7,6 +7,9 @@ import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
+import java.time.format.DateTimeFormatter;
+
+import be.iccbxl.pid.reservationsspringboot.model.CustomerOrder;
 
 import lombok.RequiredArgsConstructor;
 
@@ -36,6 +39,21 @@ public class EmailService {
                         + "Votre inscription est confirmée. Votre login est : " + login + "\n\n"
                         + "Vous pouvez vous connecter ici :\n" + frontendUrl + "/login\n\n"
                         + "À bientôt !");
+    }
+    public void sendOrderMail(CustomerOrder order) {
+        DateTimeFormatter format = DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm");
+        StringBuilder text = new StringBuilder("Bonjour " + order.getUser().getFirstname() + ",\n\n"
+                + "Votre commande n° " + order.getId() + " est payée :\n\n");
+
+        order.getItems().forEach(item -> text.append("- ")
+                .append(item.getRepresentation().getShow().getTitle())
+                .append(", le ").append(item.getRepresentation().getWhen().format(format))
+                .append(" : ").append(item.getPlaces()).append(" place(s)\n"));
+
+        text.append("\nRemise des tickets : ").append(order.getDeliveryMethod().getLabel())
+                .append("\n\nBon spectacle !");
+
+        send(order.getUser().getEmail(), "Confirmation de votre commande n° " + order.getId(), text.toString());
     }
 
     // Un problème d'envoi est noté dans la console, mais ne bloque pas l'utilisateur

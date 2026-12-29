@@ -25,9 +25,20 @@
                 <span th:text="${#numbers.formatDecimal(total, 1, 2, 'COMMA')} + ' €'">18,00 €</span>
             </p>
 
-            <form th:action="@{/cart/checkout}" method="post" class="d-flex justify-content-between">
-                <a class="btn btn-outline-dark" th:href="@{/cart}">Retour au panier</a>
-                <button type="submit" class="btn btn-warning">Confirmer la commande</button>
+            <form th:action="@{/orders}" method="post">
+                <h5>Remise des tickets</h5>
+                <div class="form-check">
+                    <input type="radio" id="delivery-email" name="delivery" value="EMAIL" class="form-check-input" checked>
+                    <label for="delivery-email" class="form-check-label">Par email</label>
+                </div>
+                <div class="form-check mb-4">
+                    <input type="radio" id="delivery-pickup" name="delivery" value="PICKUP" class="form-check-input">
+                    <label for="delivery-pickup" class="form-check-label">Retrait au guichet</label>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <a class="btn btn-outline-dark" th:href="@{/cart}">Retour au panier</a>
+                    <button type="submit" class="btn btn-warning">Payer</button>
+                </div>
             </form>
         </div>
     </div>

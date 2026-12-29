@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/main}">
+<head>
+    <title>Mes commandes</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <h2 class="mb-4">Mes commandes</h2>
+
+    <div th:if="${#lists.isEmpty(orders)}" class="alert alert-info">Vous n'avez aucune commande.</div>
+
+    <div th:each="order : ${orders}" class="card shadow-sm mb-3">
+        <div class="card-body">
+            <div class="d-flex justify-content-between">
+                <h5>Commande n° <span th:text="${order.id}">1</span></h5>
+                <span>
+                        <span th:if="${order.paid}" class="badge bg-success">Payée</span>
+                        <span th:unless="${order.paid}" class="badge bg-warning text-dark">En attente</span>
+                    </span>
+            </div>
+            <p class="text-muted" th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}">28/12/2026 22:30</p>
+            <ul>
+                <li th:each="item : ${order.items}">
+                    <span th:text="${item.representation.show.title}">Ayiti</span>,
+                    <span th:text="${#temporals.format(item.representation.when, 'dd/MM/yyyy HH:mm')}">12/03/2027 20:30</span> :
+                    <span th:text="${item.places}">2</span> place(s)
+                </li>
+            </ul>
+            <p><strong>Tickets :</strong> <span th:text="${order.deliveryMethod.label}">Par email</span></p>
+            <p class="mb-0 fs-5"><strong>Total :</strong>
+                <span th:text="${#numbers.formatDecimal(order.total, 1, 2, 'COMMA')} + ' €'">18,00 €</span>
+                <a th:unless="${order.paid}" class="btn btn-warning btn-sm ms-3"
+                   th:href="@{/orders/{id}/pay(id=${order.id})}">Payer</a>
+            </p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

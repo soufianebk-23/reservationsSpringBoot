@@ -54,7 +54,7 @@ public class ReservationController {
     public String edit(@PathVariable Long id, Model model, Principal principal, RedirectAttributes redirAttrs) {
         Reservation reservation = getMyReservation(id, principal);
 
-        if (!reservation.getRepresentation().isUpcoming()) {
+        if (!reservation.isEditable()) {
             return tooLate(id, redirAttrs);
         }
 
@@ -68,7 +68,7 @@ public class ReservationController {
                          Principal principal, RedirectAttributes redirAttrs) {
         Reservation reservation = getMyReservation(id, principal);
 
-        if (!reservation.getRepresentation().isUpcoming()) {
+        if (!reservation.isEditable()) {
             return tooLate(id, redirAttrs);
         }
 
@@ -95,27 +95,7 @@ public class ReservationController {
         return "reservation/book";
     }
 
-    // Enregistrer la réservation
-    @PostMapping("/representations/{id}/book")
-    public String book(@PathVariable Long id, @RequestParam int places,
-                       Principal principal, RedirectAttributes redirAttrs) {
-        Representation representation = getRepresentation(id);
 
-        if (!representation.isBookable()) {
-            return notBookable(representation, redirAttrs);
-        }
-
-        if (places < 1) {
-            redirAttrs.addFlashAttribute("errorMessage", "Il faut réserver au moins une place.");
-            return "redirect:/representations/" + id + "/book";
-        }
-
-        User user = userRepository.findByLogin(principal.getName());
-        Reservation reservation = service.book(user, representation, places);
-
-        redirAttrs.addFlashAttribute("successMessage", "Réservation confirmée !");
-        return "redirect:/reservations/" + reservation.getId();
-    }
 
     // Date passée ou spectacle non réservable : retour à la fiche avec un message
     private String notBookable(Representation representation, RedirectAttributes redirAttrs) {
@@ -124,7 +104,7 @@ public class ReservationController {
     }
 
     private String tooLate(Long id, RedirectAttributes redirAttrs) {
-        redirAttrs.addFlashAttribute("errorMessage", "Cette représentation est passée, elle ne peut plus être modifiée.");
+        redirAttrs.addFlashAttribute("errorMessage", "Cette réservation ne peut plus être modifiée.");
         return "redirect:/reservations/" + id;
     }
 
@@ -141,7 +121,8 @@ public class ReservationController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Réservation introuvable");
         }
 
-        if (!reservation.getUser().getLogin().equals(principal.getName())) {
+        User user = userRepository.findByLogin(principal.getName());
+        if (!reservation.getUser().getId().equals(user.getId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Cette réservation ne vous appartient pas");
         }
 

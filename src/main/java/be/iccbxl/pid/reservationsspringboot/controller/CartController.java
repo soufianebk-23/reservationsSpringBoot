@@ -92,19 +92,7 @@ public class CartController {
         return "cart/checkout";
     }
 
-    @PostMapping("/checkout")
-    public String confirm(Principal principal, RedirectAttributes redirAttrs) {
-        List<CartLine> lines = cartService.getLines();
-        if (lines.isEmpty()) {
-            return "redirect:/cart";
-        }
 
-        User user = userRepository.findByLogin(principal.getName());
-        cartService.confirm(user, lines);
-        cart.clear();
-        redirAttrs.addFlashAttribute("successMessage", "Votre commande est confirmée !");
-        return "redirect:/reservations";
-    }
 
     private void addLines(Model model, List<CartLine> lines) {
         model.addAttribute("lines", lines);

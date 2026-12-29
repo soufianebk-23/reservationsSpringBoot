@@ -36,6 +36,16 @@ public class Reservation {
     @Column(nullable = false)
     private int places;
 
+    /** Commande payée (vide pour les anciennes réservations) */
+    @ManyToOne
+    @JoinColumn(name = "order_id")
+    private CustomerOrder order;
+
+    /** Une réservation payée ou passée ne peut plus être modifiée */
+    public boolean isEditable() {
+        return order == null && representation.isUpcoming();
+    }
+
     public Reservation(User user, Representation representation, int places) {
         this.user = user;
         this.representation = representation;

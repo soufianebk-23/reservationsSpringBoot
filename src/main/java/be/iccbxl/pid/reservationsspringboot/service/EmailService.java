@@ -48,7 +48,9 @@ public class EmailService {
         order.getItems().forEach(item -> text.append("- ")
                 .append(item.getRepresentation().getShow().getTitle())
                 .append(", le ").append(item.getRepresentation().getWhen().format(format))
-                .append(" : ").append(item.getPlaces()).append(" place(s)\n"));
+                .append(" : ").append(item.getPlaces()).append(" place(s)")
+                .append(item.getSeatLabel().isEmpty() ? "" : ", sièges " + item.getSeatLabel())
+                .append("\n"));
 
         text.append("\nRemise des tickets : ").append(order.getDeliveryMethod().getLabel())
                 .append("\n\nBon spectacle !");

@@ -64,8 +64,8 @@ public class CustomerOrder {
         this.deliveryMethod = deliveryMethod;
     }
 
-    public void addItem(Representation representation, int places) {
-        OrderItem item = new OrderItem(this, representation, places);
+    public void addItem(Representation representation, List<String> seatCodes) {
+        OrderItem item = new OrderItem(this, representation, seatCodes);
         items.add(item);
         total = total.add(item.getTotal());
     }

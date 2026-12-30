@@ -15,7 +15,7 @@
                     <div>
                         <strong th:text="${line.representation.show.title}">Ayiti</strong><br>
                         <span class="text-muted" th:text="${#temporals.format(line.representation.when, 'dd/MM/yyyy HH:mm')}">12/03/2027 20:30</span><br>
-                        <span th:text="${line.places} + ' place(s)'">2 place(s)</span>
+                        <span th:text="${line.places} + ' place(s) : ' + ${line.seatLabel}">2 place(s) : A1, A2</span>
                     </div>
                     <span th:text="${#numbers.formatDecimal(line.total, 1, 2, 'COMMA')} + ' €'">18,00 €</span>
                 </li>

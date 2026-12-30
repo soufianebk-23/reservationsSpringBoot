@@ -22,4 +22,7 @@ public interface OrderRepository extends CrudRepository<CustomerOrder, Long> {
             + "WHERE o.id = :id AND o.status = :oldStatus")
     int changeStatus(@Param("id") Long id, @Param("oldStatus") OrderStatus oldStatus,
                      @Param("newStatus") OrderStatus newStatus, @Param("paidAt") LocalDateTime paidAt);
+
+    @Query("SELECT o.id FROM CustomerOrder o WHERE o.status = :status AND o.createdAt < :limit")
+    List<Long> findIdsCreatedBefore(@Param("status") OrderStatus status, @Param("limit") LocalDateTime limit);
 }

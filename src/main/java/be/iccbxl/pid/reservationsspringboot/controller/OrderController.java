@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -24,6 +25,7 @@ import be.iccbxl.pid.reservationsspringboot.cart.CartLine;
 import be.iccbxl.pid.reservationsspringboot.cart.CartService;
 import be.iccbxl.pid.reservationsspringboot.model.CustomerOrder;
 import be.iccbxl.pid.reservationsspringboot.model.DeliveryMethod;
+import be.iccbxl.pid.reservationsspringboot.model.OrderStatus;
 import be.iccbxl.pid.reservationsspringboot.model.User;
 import be.iccbxl.pid.reservationsspringboot.repository.UserRepository;
 import be.iccbxl.pid.reservationsspringboot.service.EmailService;
@@ -64,13 +66,28 @@ public class OrderController {
     // Transforme le panier en commande, puis envoie vers la page de paiement
     @PostMapping
     public String create(@RequestParam DeliveryMethod delivery, Principal principal, RedirectAttributes redirAttrs) {
+        List<String> removed = cartService.removeTakenSeats();
+        if (!removed.isEmpty()) {
+            redirAttrs.addFlashAttribute("errorMessage",
+                    "Sièges déjà pris, retirés de votre panier : " + String.join(", ", removed));
+            return "redirect:/cart";
+        }
+
         List<CartLine> lines = cartService.getLines();
         if (lines.isEmpty()) {
             return "redirect:/cart";
         }
 
         User user = userRepository.findByLogin(principal.getName());
-        CustomerOrder order = orderService.create(user, lines, delivery);
+        CustomerOrder order;
+        try {
+            order = orderService.create(user, lines, delivery);
+        } catch (DataIntegrityViolationException e) {
+            // Deux clients ont validé le même siège au même moment
+            redirAttrs.addFlashAttribute("errorMessage", "Un des sièges vient d'être pris. Réessayez.");
+            return "redirect:/cart";
+        }
+
         cart.clear();
         return startPayment(order, redirAttrs);
     }
@@ -94,7 +111,8 @@ public class OrderController {
 
     @GetMapping("/{id}/cancel")
     public String cancel(RedirectAttributes redirAttrs) {
-        redirAttrs.addFlashAttribute("errorMessage", "Paiement annulé. La commande reste en attente, vous pouvez la payer plus tard.");
+        redirAttrs.addFlashAttribute("errorMessage",
+                "Paiement annulé. La commande reste en attente, vos sièges sont gardés environ 30 minutes.");
         return "redirect:/orders";
     }
 
@@ -103,6 +121,11 @@ public class OrderController {
     public String pay(@PathVariable Long id, Principal principal, RedirectAttributes redirAttrs) {
         CustomerOrder order = getMyOrder(id, principal);
 
+        if (order.getStatus() == OrderStatus.CANCELLED) {
+            redirAttrs.addFlashAttribute("errorMessage", "Cette commande est annulée.");
+            return "redirect:/orders";
+        }
+
         try {
             Session session = paymentService.getSession(order);
             if (order.isPaid() || paymentService.isPaid(session)) {
@@ -110,6 +133,15 @@ public class OrderController {
             }
             if (session != null && "open".equals(session.getStatus())) {
                 return "redirect:" + session.getUrl();
+            }
+            if (session != null && "expired".equals(session.getStatus())) {
+                orderService.cancel(id);
+                redirAttrs.addFlashAttribute("errorMessage", "Délai de paiement dépassé : la commande est annulée.");
+                return "redirect:/orders";
+            }
+            if (session != null) {
+                redirAttrs.addFlashAttribute("errorMessage", "Le paiement n'est pas encore confirmé.");
+                return "redirect:/orders";
             }
         } catch (StripeException e) {
             return paymentError(e, redirAttrs);

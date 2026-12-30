@@ -12,6 +12,7 @@ import be.iccbxl.pid.reservationsspringboot.model.DeliveryMethod;
 import be.iccbxl.pid.reservationsspringboot.model.OrderStatus;
 import be.iccbxl.pid.reservationsspringboot.model.Reservation;
 import be.iccbxl.pid.reservationsspringboot.model.User;
+import be.iccbxl.pid.reservationsspringboot.repository.BookedSeatRepository;
 import be.iccbxl.pid.reservationsspringboot.repository.OrderRepository;
 import be.iccbxl.pid.reservationsspringboot.repository.ReservationRepository;
 
@@ -20,10 +21,13 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final ReservationRepository reservationRepository;
+    private final BookedSeatRepository bookedSeatRepository;
 
-    public OrderService(OrderRepository orderRepository, ReservationRepository reservationRepository) {
+    public OrderService(OrderRepository orderRepository, ReservationRepository reservationRepository,
+                        BookedSeatRepository bookedSeatRepository) {
         this.orderRepository = orderRepository;
         this.reservationRepository = reservationRepository;
+        this.bookedSeatRepository = bookedSeatRepository;
     }
 
     public List<CustomerOrder> getOrdersOf(User user) {
@@ -34,10 +38,15 @@ public class OrderService {
         return orderRepository.findById(id).orElse(null);
     }
 
+    public List<Long> getPendingIdsBefore(LocalDateTime limit) {
+        return orderRepository.findIdsCreatedBefore(OrderStatus.PENDING, limit);
+    }
+
+    // Les sièges sont bloqués ici : la base refuse un siège déjà pris
     @Transactional
     public CustomerOrder create(User user, List<CartLine> lines, DeliveryMethod deliveryMethod) {
         CustomerOrder order = new CustomerOrder(user, deliveryMethod);
-        lines.forEach(line -> order.addItem(line.getRepresentation(), line.getPlaces()));
+        lines.forEach(line -> order.addItem(line.getRepresentation(), line.getSeats()));
         return orderRepository.save(order);
     }
 
@@ -59,7 +68,16 @@ public class OrderService {
             Reservation reservation = new Reservation(order.getUser(), item.getRepresentation(), item.getPlaces());
             reservation.setOrder(order);
             reservationRepository.save(reservation);
+            item.getSeats().forEach(seat -> seat.setReservation(reservation));
         });
         return true;
+    }
+
+    // Annule une commande non payée et libère ses sièges
+    @Transactional
+    public void cancel(Long id) {
+        if (orderRepository.changeStatus(id, OrderStatus.PENDING, OrderStatus.CANCELLED, null) > 0) {
+            bookedSeatRepository.deleteByOrder(id);
+        }
     }
 }

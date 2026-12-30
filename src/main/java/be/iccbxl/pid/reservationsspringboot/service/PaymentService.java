@@ -10,6 +10,8 @@ import com.stripe.param.checkout.SessionCreateParams;
 
 import be.iccbxl.pid.reservationsspringboot.model.CustomerOrder;
 import be.iccbxl.pid.reservationsspringboot.model.OrderItem;
+import java.time.Duration;
+import java.time.Instant;
 
 @Service
 public class PaymentService {
@@ -28,6 +30,7 @@ public class PaymentService {
 
         SessionCreateParams.Builder params = SessionCreateParams.builder()
                 .setMode(SessionCreateParams.Mode.PAYMENT)
+                .setExpiresAt(Instant.now().plus(Duration.ofMinutes(31)).getEpochSecond())
                 .setCustomerEmail(order.getUser().getEmail())
                 .setClientReferenceId(order.getId().toString())
                 .setSuccessUrl(orderUrl + "/success")

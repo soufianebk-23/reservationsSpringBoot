@@ -12,6 +12,12 @@ import jakarta.validation.constraints.Min;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 
 @Getter
 @Setter
@@ -44,6 +50,15 @@ public class Reservation {
     /** Une réservation payée ou passée ne peut plus être modifiée */
     public boolean isEditable() {
         return order == null && representation.isUpcoming();
+    }
+
+
+    @OneToMany(mappedBy = "reservation")
+    @OrderBy("id")
+    private List<BookedSeat> seats = new ArrayList<>();
+
+    public String getSeatLabel() {
+        return seats.stream().map(BookedSeat::getCode).collect(Collectors.joining(", "));
     }
 
     public Reservation(User user, Representation representation, int places) {

@@ -31,11 +31,9 @@
                     <td th:text="${line.representation.show.title}">Ayiti</td>
                     <td th:text="${#temporals.format(line.representation.when, 'dd/MM/yyyy HH:mm')}">12/03/2027 20:30</td>
                     <td>
-                        <form class="d-flex gap-2" th:action="@{/cart/items/{id}(id=${line.representation.id})}" th:method="put">
-                            <input type="number" name="places" min="1" max="20" th:value="${line.places}"
-                                   class="form-control form-control-sm" style="width: 75px;" aria-label="Places" required>
-                            <button type="submit" class="btn btn-outline-dark btn-sm">Modifier</button>
-                        </form>
+                        <span th:text="${line.places} + ' (' + ${line.seatLabel} + ')'">2 (A1, A2)</span>
+                        <a class="btn btn-outline-dark btn-sm ms-2"
+                           th:href="@{/representations/{id}/book(id=${line.representation.id})}">Modifier</a>
                     </td>
                     <td class="text-end text-nowrap" th:text="${#numbers.formatDecimal(line.total, 1, 2, 'COMMA')} + ' €'">18,00 €</td>
                     <td class="text-end">

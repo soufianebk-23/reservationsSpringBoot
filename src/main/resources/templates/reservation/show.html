@@ -25,6 +25,9 @@
             <p class="fs-5"><strong>Total :</strong>
                 <span th:text="${#numbers.formatDecimal(reservation.places * reservation.representation.show.price, 1, 2, 'COMMA')} + ' €'">27,00 €</span>
             </p>
+            <p th:unless="${#strings.isEmpty(reservation.seatLabel)}"><strong>Sièges :</strong>
+                <span th:text="${reservation.seatLabel}">A1, A2</span></p>
+
             <a th:if="${reservation.editable}" class="btn btn-warning" th:href="@{/reservations/{id}/edit(id=${reservation.id})}">Modifier</a>
             <a class="btn btn-outline-dark" th:href="@{/reservations}">Mes réservations</a>
         </div>

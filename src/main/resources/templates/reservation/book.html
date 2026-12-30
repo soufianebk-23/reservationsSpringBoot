@@ -3,30 +3,59 @@
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layouts/main}">
 <head>
-    <title>Réserver</title>
+    <title>Choix des sièges</title>
 </head>
 <body>
 <div layout:fragment="content">
-    <div class="card shadow-sm mx-auto" style="max-width: 550px;">
-        <div class="card-header bg-dark text-white">Réserver</div>
+    <div class="card shadow-sm mx-auto" style="max-width: 750px;"
+         th:with="taken=${@seatService.getTakenSeats(representation.id)}, selected=${@cart.getSeats(representation.id)}">
+        <div class="card-header bg-dark text-white">Choix des sièges</div>
         <div class="card-body">
-            <h4 class="card-title" th:text="${representation.show.title}">Ayiti</h4>
-            <p class="text-muted"
-               th:text="${#temporals.format(representation.when, 'dd/MM/yyyy HH:mm')}">12/10/2012 13:30</p>
-            <p><strong>Prix par place :</strong>
-                <span th:text="${#numbers.formatDecimal(representation.show.price, 1, 2, 'COMMA')} + ' €'">9,00 €</span>
-            </p>
+            <h4 th:text="${representation.show.title}">Ayiti</h4>
+            <p class="text-muted" th:text="${#temporals.format(representation.when, 'dd/MM/yyyy HH:mm')}">12/03/2027 20:30</p>
 
-            <form th:action="@{/cart/items/{id}(id=${representation.id})}" method="post">
-                <div class="mb-3">
-                    <label for="places" class="form-label">Nombre de places</label>
-                    <input type="number" id="places" name="places" min="1" value="1" class="form-control" required>
+            <form id="seat-form" th:action="@{/cart/items/{id}(id=${representation.id})}" method="post"
+                  th:data-price="${representation.show.price}">
+                <div class="bg-secondary text-white text-center rounded py-1 mb-3">Scène</div>
+
+                <div class="overflow-auto">
+                    <div th:each="row : ${@seatService.plan}" class="d-flex justify-content-center gap-1 mb-1">
+                        <th:block th:each="seat : ${row.value}">
+                            <input type="checkbox" class="btn-check" name="seats" autocomplete="off"
+                                   th:id="${'seat-' + seat}" th:value="${seat}"
+                                   th:checked="${#lists.contains(selected, seat) and !#sets.contains(taken, seat)}"
+                                   th:disabled="${#sets.contains(taken, seat)}">
+                            <label class="btn btn-sm" style="width: 48px;" th:for="${'seat-' + seat}" th:text="${seat}"
+                                   th:classappend="${#sets.contains(taken, seat)} ? 'btn-secondary' : 'btn-outline-success'">A1</label>
+                        </th:block>
+                    </div>
                 </div>
-                <button type="submit" class="btn btn-warning">Ajouter au panier</button>
-                <a class="btn btn-outline-dark" th:href="@{/shows/{id}(id=${representation.show.id})}">Annuler</a>
+
+                <p class="text-center small text-muted mt-3">Contour vert : libre. Vert plein : votre choix. Gris : déjà pris.</p>
+                <p class="fs-5 text-center"><span id="seat-count">0</span> place(s), total : <strong id="seat-total">0,00 €</strong></p>
+
+                <div class="d-flex justify-content-between">
+                    <a class="btn btn-outline-dark" th:href="@{/shows/{id}(id=${representation.show.id})}">Retour</a>
+                    <button type="submit" id="seat-submit" class="btn btn-warning">Ajouter au panier</button>
+                </div>
             </form>
         </div>
     </div>
+
+    <script>
+        const form = document.getElementById('seat-form');
+
+        function refresh() {
+            const count = form.querySelectorAll('input[name="seats"]:checked').length;
+            const total = count * Number(form.dataset.price);
+            document.getElementById('seat-count').textContent = count;
+            document.getElementById('seat-total').textContent = total.toFixed(2).replace('.', ',') + ' €';
+            document.getElementById('seat-submit').disabled = count === 0;
+        }
+
+        form.addEventListener('change', refresh);
+        refresh();
+    </script>
 </div>
 </body>
 </html>

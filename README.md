@@ -9,16 +9,17 @@ Application web de réservation de spectacles réalisée dans le cadre de l'UE
 
 - Catalogue des spectacles avec recherche et pagination
 - Consultation des représentations, des artistes et des lieux
-- Panier (sans être connecté)
+- Parcours de réservation en français, néerlandais ou anglais, selon le profil ou le choix du visiteur
+- Choix des sièges sur un plan de salle et panier (sans être connecté)
 - Inscription avec vérification du login et de l'email en direct, et email de confirmation
 
 ### Membre
 
 - Connexion, déconnexion et mot de passe oublié (email de réinitialisation)
-- Page de profil : consultation, modification, suppression du compte
+- Page de profil : consultation, modification, suppression du compte et choix de la langue
 - Commande avec choix de la remise des tickets (par email ou au guichet)
 - Paiement en ligne avec Stripe (carte bancaire, Bancontact)
-- Historique des commandes et reprise d'un paiement en attente
+- Historique des commandes, reprise d'un paiement et annulation automatique des commandes non payées
 - Consultation de ses réservations
 
 ### Administrateur

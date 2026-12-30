@@ -3,15 +3,15 @@
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layouts/main}">
 <head>
-    <title>Mot de passe modifié</title>
+    <title th:text="#{reset.done}">Mot de passe modifié</title>
 </head>
 <body>
 <div layout:fragment="content">
     <div class="card shadow-sm mx-auto" style="max-width: 420px;">
         <div class="card-body p-4 text-center">
-            <h2 class="mb-3">Mot de passe modifié</h2>
-            <p>Votre mot de passe a été réinitialisé avec succès.</p>
-            <a class="btn btn-dark" th:href="@{/login}">Se connecter</a>
+            <h2 class="mb-3" th:text="#{reset.done}">Mot de passe modifié</h2>
+            <p th:text="#{reset.doneText}">Votre mot de passe a été réinitialisé avec succès.</p>
+            <a class="btn btn-dark" th:href="@{/login}" th:text="#{menu.login}">Se connecter</a>
         </div>
     </div>
 </div>

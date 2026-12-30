@@ -83,7 +83,7 @@ Comptes de démonstration, données de test uniquement.
 |--------|--------------|--------|
 | `bob`  | `12345678`   | ADMIN  |
 | `anna` | `12345678`   | MEMBER |
-
+| `annie` | `Courage1!` | MEMBER |
 ## Auteur
 
 Soufiane Benktib, Bachelier en Informatique, ICC Bruxelles

@@ -3,20 +3,20 @@
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layouts/main}">
 <head>
-    <title>Choix des sièges</title>
+    <title th:text="#{seats.title}">Choix des sièges</title>
 </head>
 <body>
 <div layout:fragment="content">
     <div class="card shadow-sm mx-auto" style="max-width: 750px;"
          th:with="taken=${@seatService.getTakenSeats(representation.id)}, selected=${@cart.getSeats(representation.id)}">
-        <div class="card-header bg-dark text-white">Choix des sièges</div>
+        <div class="card-header bg-dark text-white" th:text="#{seats.title}">Choix des sièges</div>
         <div class="card-body">
             <h4 th:text="${representation.show.title}">Ayiti</h4>
             <p class="text-muted" th:text="${#temporals.format(representation.when, 'dd/MM/yyyy HH:mm')}">12/03/2027 20:30</p>
 
             <form id="seat-form" th:action="@{/cart/items/{id}(id=${representation.id})}" method="post"
                   th:data-price="${representation.show.price}">
-                <div class="bg-secondary text-white text-center rounded py-1 mb-3">Scène</div>
+                <div class="bg-secondary text-white text-center rounded py-1 mb-3" th:text="#{seats.stage}">Scène</div>
 
                 <div class="overflow-auto">
                     <div th:each="row : ${@seatService.plan}" class="d-flex justify-content-center gap-1 mb-1">
@@ -31,12 +31,15 @@
                     </div>
                 </div>
 
-                <p class="text-center small text-muted mt-3">Contour vert : libre. Vert plein : votre choix. Gris : déjà pris.</p>
-                <p class="fs-5 text-center"><span id="seat-count">0</span> place(s), total : <strong id="seat-total">0,00 €</strong></p>
+                <p class="text-center small text-muted mt-3" th:text="#{seats.legend}">Légende</p>
+                <p class="fs-5 text-center">
+                    <span id="seat-count">0</span> <span th:text="#{common.places}">place(s)</span>.
+                    <span th:text="#{common.total}">Total :</span> <strong id="seat-total">0,00 €</strong>
+                </p>
 
                 <div class="d-flex justify-content-between">
-                    <a class="btn btn-outline-dark" th:href="@{/shows/{id}(id=${representation.show.id})}">Retour</a>
-                    <button type="submit" id="seat-submit" class="btn btn-warning">Ajouter au panier</button>
+                    <a class="btn btn-outline-dark" th:href="@{/shows/{id}(id=${representation.show.id})}" th:text="#{common.back}">Retour</a>
+                    <button type="submit" id="seat-submit" class="btn btn-warning" th:text="#{seats.add}">Ajouter au panier</button>
                 </div>
             </form>
         </div>

@@ -22,16 +22,19 @@ import org.springframework.security.web.authentication.logout.SecurityContextLog
 import org.springframework.web.bind.annotation.DeleteMapping;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import be.iccbxl.pid.reservationsspringboot.config.UserLanguage;
 
 @Controller
 public class ProfileController {
 
     private final UserRepository userRepository;
     private final UserService userService;
+    private final UserLanguage userLanguage;
 
-    public ProfileController(UserRepository userRepository, UserService userService) {
+    public ProfileController(UserRepository userRepository, UserService userService, UserLanguage userLanguage) {
         this.userRepository = userRepository;
         this.userService = userService;
+        this.userLanguage = userLanguage;
     }
 
     @GetMapping("/profile")
@@ -79,6 +82,7 @@ public class ProfileController {
         }
 
         userService.updateUserFromDto(dto);
+        userLanguage.apply(dto.getLangue());
         redirAttrs.addFlashAttribute("successMessage", "Profil mis à jour avec succès !");
 
         return "redirect:/profile";

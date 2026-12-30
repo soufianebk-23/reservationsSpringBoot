@@ -3,7 +3,7 @@
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layouts/main}">
 <head>
-    <title>Fiche d'un spectacle</title>
+    <title th:text="#{show.title}">Fiche d'un spectacle</title>
 </head>
 <body>
 <div layout:fragment="content">
@@ -19,19 +19,19 @@
 
             <p>
                 <strong class="fs-4" th:text="${#numbers.formatDecimal(show.price, 1, 2, 'COMMA')} + ' €'">9,00 €</strong>
-                <span th:if="${show.bookable}" class="badge bg-success ms-2">Réservable</span>
-                <span th:unless="${show.bookable}" class="badge bg-secondary ms-2">Non réservable</span>
+                <span th:if="${show.bookable}" class="badge bg-success ms-2" th:text="#{show.bookable}">Réservable</span>
+                <span th:unless="${show.bookable}" class="badge bg-secondary ms-2" th:text="#{show.notBookable}">Non réservable</span>
             </p>
 
             <p th:if="${show.description}" th:text="${show.description}">Description</p>
 
-            <p th:if="${show.location}"><strong>Lieu de création :</strong>
+            <p th:if="${show.location}"><strong th:text="#{show.location}">Lieu de création :</strong>
                 <a th:href="@{/locations/{id}(id=${show.location.id})}"
                    th:text="${show.location.designation}">Dexia Art Center</a>
             </p>
 
-            <h4 class="mt-4">Distribution</h4>
-            <p th:if="${#maps.isEmpty(collaborateurs)}">Aucun artiste renseigné pour ce spectacle.</p>
+            <h4 class="mt-4" th:text="#{show.cast}">Distribution</h4>
+            <p th:if="${#maps.isEmpty(collaborateurs)}" th:text="#{show.cast.none}">Aucun artiste renseigné pour ce spectacle.</p>
             <ul th:unless="${#maps.isEmpty(collaborateurs)}" class="list-unstyled">
                 <li th:each="entry : ${collaborateurs}">
                     <strong th:text="${#strings.capitalize(entry.key)} + ' :'">Fonction :</strong>
@@ -39,26 +39,26 @@
                             th:href="@{/artists/{id}(id=${artist.id})}"
                             th:text="${artist.firstname + ' ' + artist.lastname}">Artiste</a><span
                             th:if="${iter.count < iter.size - 1}">, </span><span
-                            th:if="${iter.count == iter.size - 1}"> et </span></th:block>
+                            th:if="${iter.count == iter.size - 1}" th:text="' ' + #{show.and} + ' '"> et </span></th:block>
                 </li>
             </ul>
         </div>
     </div>
 
-    <h4 class="mt-5">Représentations</h4>
-    <p th:if="${#lists.isEmpty(show.representations)}">Aucune représentation.</p>
+    <h4 class="mt-5" th:text="#{menu.representations}">Représentations</h4>
+    <p th:if="${#lists.isEmpty(show.representations)}" th:text="#{show.representations.none}">Aucune représentation.</p>
     <ul th:unless="${#lists.isEmpty(show.representations)}" class="list-group">
         <li th:each="representation : ${show.representations}"
             class="list-group-item d-flex justify-content-between align-items-center">
             <a th:href="@{/representations/{id}(id=${representation.id})}"
-               th:text="${#temporals.format(representation.when, 'dd/MM/yyyy à HH:mm')}">12/10/2012 à 13:30</a>
-            <span th:unless="${representation.upcoming}" class="badge bg-secondary">Passée</span>
+               th:text="${#temporals.format(representation.when, 'dd/MM/yyyy HH:mm')}">12/10/2012 13:30</a>
+            <span th:unless="${representation.upcoming}" class="badge bg-secondary" th:text="#{show.past}">Passée</span>
             <a th:if="${representation.bookable}" class="btn btn-warning btn-sm"
-               th:href="@{/representations/{id}/book(id=${representation.id})}">Réserver</a>
+               th:href="@{/representations/{id}/book(id=${representation.id})}" th:text="#{show.book}">Réserver</a>
         </li>
     </ul>
 
-    <p class="mt-4"><a class="btn btn-outline-dark" th:href="@{/shows}">Retour aux spectacles</a></p>
+    <p class="mt-4"><a class="btn btn-outline-dark" th:href="@{/shows}" th:text="#{show.back}">Retour aux spectacles</a></p>
 </div>
 </body>
 </html>

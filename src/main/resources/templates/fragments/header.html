@@ -20,41 +20,56 @@
 
             <div class="collapse navbar-collapse" id="menu">
                 <ul class="navbar-nav me-auto">
-                    <li class="nav-item"><a class="nav-link" th:href="@{/shows}">Spectacles</a></li>
-                    <li class="nav-item"><a class="nav-link" th:href="@{/representations}">Représentations</a></li>
-                    <li class="nav-item"><a class="nav-link" th:href="@{/artists}">Artistes</a></li>
-                    <li class="nav-item"><a class="nav-link" th:href="@{/locations}">Lieux</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/shows}" th:text="#{menu.shows}">Spectacles</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/representations}" th:text="#{menu.representations}">Représentations</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/artists}" th:text="#{menu.artists}">Artistes</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/locations}" th:text="#{menu.locations}">Lieux</a></li>
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Plus</a>
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" th:text="#{menu.more}">Plus</a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" th:href="@{/types}">Types</a></li>
-                            <li><a class="dropdown-item" th:href="@{/localities}">Localités</a></li>
-                            <li><a class="dropdown-item" th:href="@{/roles}">Rôles</a></li>
+                            <li><a class="dropdown-item" th:href="@{/types}" th:text="#{menu.types}">Types</a></li>
+                            <li><a class="dropdown-item" th:href="@{/localities}" th:text="#{menu.localities}">Localités</a></li>
+                            <li><a class="dropdown-item" th:href="@{/roles}" th:text="#{menu.roles}">Rôles</a></li>
                         </ul>
                     </li>
                 </ul>
-                <a class="nav-link text-white me-3" th:href="@{/cart}">Panier
+
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
+                           th:aria-label="#{menu.language}" th:text="${#strings.toUpperCase(#locale.language)}">FR</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="?lang=fr" lang="fr">Français</a></li>
+                            <li><a class="dropdown-item" href="?lang=nl" lang="nl">Nederlands</a></li>
+                            <li><a class="dropdown-item" href="?lang=en" lang="en">English</a></li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <a class="nav-link text-white mx-lg-3" th:href="@{/cart}">
+                    <span th:text="#{menu.cart}">Panier</span>
                     <span th:if="${@cart.count > 0}" class="badge bg-warning text-dark" th:text="${@cart.count}">2</span>
                 </a>
+
                 <div sec:authorize="!isAuthenticated()">
-                    <a class="btn btn-outline-light btn-sm" th:href="@{/login}">Se connecter</a>
-                    <a class="btn btn-warning btn-sm" th:href="@{/register}">S'inscrire</a>
+                    <a class="btn btn-outline-light btn-sm" th:href="@{/login}" th:text="#{menu.login}">Se connecter</a>
+                    <a class="btn btn-warning btn-sm" th:href="@{/register}" th:text="#{menu.register}">S'inscrire</a>
                 </div>
 
                 <ul class="navbar-nav" sec:authorize="isAuthenticated()">
-                    <li class="nav-item" sec:authorize="hasRole('ADMIN')"><a class="nav-link" th:href="@{/admin/shows}">Administration</a></li>
-                    <li class="nav-item"><a class="nav-link" th:href="@{/reservations}">Mes réservations</a></li>
+                    <li class="nav-item" sec:authorize="hasRole('ADMIN')"><a class="nav-link" th:href="@{/admin/shows}" th:text="#{menu.admin}">Administration</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/reservations}" th:text="#{menu.reservations}">Mes réservations</a></li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                            Bonjour <span sec:authentication="name">Bob</span>
+                            <span th:text="#{menu.hello}">Bonjour</span> <span sec:authentication="name">Bob</span>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end">
-                            <li><a class="dropdown-item" th:href="@{/profile}">Mon profil</a></li>
-                            <li><a class="dropdown-item" th:href="@{/orders}">Mes commandes</a></li>
+                            <li><a class="dropdown-item" th:href="@{/profile}" th:text="#{menu.profile}">Mon profil</a></li>
+                            <li><a class="dropdown-item" th:href="@{/orders}" th:text="#{menu.orders}">Mes commandes</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
                                 <form th:action="@{/logout}" method="post">
-                                    <button type="submit" class="dropdown-item">Se déconnecter</button>
+                                    <button type="submit" class="dropdown-item" th:text="#{menu.logout}">Se déconnecter</button>
                                 </form>
                             </li>
                         </ul>

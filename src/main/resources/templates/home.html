@@ -4,16 +4,16 @@
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       layout:decorate="~{layouts/main}">
 <head>
-    <title>Accueil</title>
+    <title th:text="#{home.title}">Accueil</title>
 </head>
 <body>
 <div layout:fragment="content">
     <div class="bg-dark text-white rounded p-5 text-center shadow-sm">
-        <h1 class="mb-3">Réservez vos places de spectacle</h1>
-        <p class="fs-5 mb-4">Découvrez les spectacles, choisissez une date et réservez en quelques clics.</p>
-        <a class="btn btn-warning btn-lg" th:href="@{/shows}">Voir les spectacles</a>
-        <a sec:authorize="!isAuthenticated()" class="btn btn-outline-light btn-lg" th:href="@{/register}">Créer un compte</a>
-        <a sec:authorize="isAuthenticated()" class="btn btn-outline-light btn-lg" th:href="@{/reservations}">Mes réservations</a>
+        <h1 class="mb-3" th:text="#{home.heading}">Réservez vos places de spectacle</h1>
+        <p class="fs-5 mb-4" th:text="#{home.intro}">Découvrez les spectacles, choisissez une date et réservez en quelques clics.</p>
+        <a class="btn btn-warning btn-lg" th:href="@{/shows}" th:text="#{home.shows}">Voir les spectacles</a>
+        <a sec:authorize="!isAuthenticated()" class="btn btn-outline-light btn-lg" th:href="@{/register}" th:text="#{home.register}">Créer un compte</a>
+        <a sec:authorize="isAuthenticated()" class="btn btn-outline-light btn-lg" th:href="@{/reservations}" th:text="#{menu.reservations}">Mes réservations</a>
     </div>
 </div>
 </body>

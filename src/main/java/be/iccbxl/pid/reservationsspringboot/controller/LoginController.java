@@ -18,6 +18,10 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class LoginController {
 
+    // 8 caractères minimum, avec minuscule, majuscule, chiffre et caractère spécial
+    private static final String STRONG_PASSWORD =
+            "(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,}";
+
     private final UserService userService;
     private final PasswordResetTokenService tokenService;
     private final EmailService emailService;
@@ -31,13 +35,13 @@ public class LoginController {
             final Model model) {
 
         if (loginRequired == Boolean.TRUE) {
-            model.addAttribute("errorMessage", "Vous devez vous connecter pour avoir accès.");
+            model.addAttribute("errorMessage", "msg.loginRequired");
         }
         if (loginError == Boolean.TRUE) {
-            model.addAttribute("errorMessage", "Échec de la connexion !");
+            model.addAttribute("errorMessage", "msg.loginFailed");
         }
         if (logoutSuccess == Boolean.TRUE) {
-            model.addAttribute("successMessage", "Vous êtes déconnecté avec succès.");
+            model.addAttribute("successMessage", "msg.logoutOk");
         }
 
         return "authentication/login";
@@ -57,8 +61,7 @@ public class LoginController {
             emailService.sendPasswordResetMail(user.getEmail(), token.getToken());
         }
 
-        model.addAttribute("successMessage",
-                "Si un compte existe pour cet e-mail, vous recevrez un lien de réinitialisation.");
+        model.addAttribute("successMessage", "msg.resetSent");
         return "authentication/forgot-password";
     }
 
@@ -67,7 +70,7 @@ public class LoginController {
         User user = tokenService.validatePasswordResetToken(token);
 
         if (user == null) {
-            model.addAttribute("errorMessage", "Lien invalide ou expiré.");
+            model.addAttribute("errorMessage", "msg.linkInvalid");
             return "authentication/reset-password";
         }
 
@@ -77,19 +80,25 @@ public class LoginController {
 
     @PostMapping("/reset-password")
     public String handleResetPassword(@RequestParam("token") String token,
-            @RequestParam("password") String password,
-            @RequestParam("confirmPassword") String confirmPassword,
-            Model model) {
+                                      @RequestParam("password") String password,
+                                      @RequestParam("confirmPassword") String confirmPassword,
+                                      Model model) {
 
         if (!password.equals(confirmPassword)) {
             model.addAttribute("token", token);
-            model.addAttribute("errorMessage", "Les mots de passe ne correspondent pas.");
+            model.addAttribute("errorMessage", "register.different");
+            return "authentication/reset-password";
+        }
+
+        if (!password.matches(STRONG_PASSWORD)) {
+            model.addAttribute("token", token);
+            model.addAttribute("errorMessage", "register.passwordRule");
             return "authentication/reset-password";
         }
 
         User user = tokenService.validatePasswordResetToken(token);
         if (user == null) {
-            model.addAttribute("errorMessage", "Lien invalide ou expiré.");
+            model.addAttribute("errorMessage", "msg.linkInvalid");
             return "authentication/reset-password";
         }
 

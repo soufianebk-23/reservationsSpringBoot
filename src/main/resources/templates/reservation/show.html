@@ -3,33 +3,34 @@
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layouts/main}">
 <head>
-    <title>Ma réservation</title>
+    <title th:text="#{menu.reservations}">Ma réservation</title>
 </head>
 <body>
 <div layout:fragment="content">
     <div class="card shadow-sm mx-auto" style="max-width: 550px;">
         <div class="card-header bg-dark text-white">
-            Réservation n° <span th:text="${reservation.id}">1</span>
+            <span th:text="#{reservation.title}">Réservation n°</span> <span th:text="${reservation.id}">1</span>
         </div>
         <div class="card-body">
             <h4 class="card-title">
                 <a class="text-dark" th:href="@{/shows/{id}(id=${reservation.representation.show.id})}"
                    th:text="${reservation.representation.show.title}">Ayiti</a>
             </h4>
-            <p><strong>Date :</strong>
+            <p><strong th:text="#{common.dateLabel}">Date :</strong>
                 <span th:text="${#temporals.format(reservation.representation.when, 'dd/MM/yyyy HH:mm')}">12/10/2012 13:30</span>
             </p>
-            <p><strong>Places :</strong>
+            <p><strong th:text="#{common.placesLabel}">Places :</strong>
                 <span th:text="${reservation.places}">3</span>
             </p>
-            <p class="fs-5"><strong>Total :</strong>
+            <p th:unless="${#strings.isEmpty(reservation.seatLabel)}"><strong th:text="#{common.seats}">Sièges :</strong>
+                <span th:text="${reservation.seatLabel}">A1, A2</span>
+            </p>
+            <p class="fs-5"><strong th:text="#{common.total}">Total :</strong>
                 <span th:text="${#numbers.formatDecimal(reservation.places * reservation.representation.show.price, 1, 2, 'COMMA')} + ' €'">27,00 €</span>
             </p>
-            <p th:unless="${#strings.isEmpty(reservation.seatLabel)}"><strong>Sièges :</strong>
-                <span th:text="${reservation.seatLabel}">A1, A2</span></p>
 
-            <a th:if="${reservation.editable}" class="btn btn-warning" th:href="@{/reservations/{id}/edit(id=${reservation.id})}">Modifier</a>
-            <a class="btn btn-outline-dark" th:href="@{/reservations}">Mes réservations</a>
+            <a th:if="${reservation.editable}" class="btn btn-warning" th:href="@{/reservations/{id}/edit(id=${reservation.id})}" th:text="#{common.edit}">Modifier</a>
+            <a class="btn btn-outline-dark" th:href="@{/reservations}" th:text="#{menu.reservations}">Mes réservations</a>
         </div>
     </div>
 </div>

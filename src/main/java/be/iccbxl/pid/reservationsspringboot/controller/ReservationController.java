@@ -73,12 +73,12 @@ public class ReservationController {
         }
 
         if (places < 1) {
-            redirAttrs.addFlashAttribute("errorMessage", "Il faut réserver au moins une place.");
+            redirAttrs.addFlashAttribute("errorMessage", "msg.onePlace");
             return "redirect:/reservations/" + id + "/edit";
         }
 
         service.updatePlaces(reservation, places);
-        redirAttrs.addFlashAttribute("successMessage", "Réservation modifiée avec succès.");
+        redirAttrs.addFlashAttribute("successMessage", "msg.reservationUpdated");
         return "redirect:/reservations/" + id;
     }
 
@@ -99,12 +99,12 @@ public class ReservationController {
 
     // Date passée ou spectacle non réservable : retour à la fiche avec un message
     private String notBookable(Representation representation, RedirectAttributes redirAttrs) {
-        redirAttrs.addFlashAttribute("errorMessage", "Cette représentation n'est pas réservable.");
+        redirAttrs.addFlashAttribute("errorMessage", "msg.notBookable");
         return "redirect:/shows/" + representation.getShow().getId();
     }
 
     private String tooLate(Long id, RedirectAttributes redirAttrs) {
-        redirAttrs.addFlashAttribute("errorMessage", "Cette réservation ne peut plus être modifiée.");
+        redirAttrs.addFlashAttribute("errorMessage", "msg.reservationLocked");
         return "redirect:/reservations/" + id;
     }
 

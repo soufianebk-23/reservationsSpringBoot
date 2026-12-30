@@ -71,19 +71,19 @@ public class ProfileController {
         dto.setLogin(current.getLogin());
 
         if (result.hasErrors()) {
-            model.addAttribute("errorMessage", "Erreurs de validation !");
+            model.addAttribute("errorMessage", "msg.validation");
             return "authentication/profile";
         }
 
         User other = userService.findByEmail(dto.getEmail());
         if (other != null && !other.getId().equals(current.getId())) {
-            model.addAttribute("errorMessage", "Cet email est déjà utilisé !");
+            model.addAttribute("errorMessage", "msg.emailTaken");
             return "authentication/profile";
         }
 
         userService.updateUserFromDto(dto);
         userLanguage.apply(dto.getLangue());
-        redirAttrs.addFlashAttribute("successMessage", "Profil mis à jour avec succès !");
+        redirAttrs.addFlashAttribute("successMessage", "msg.profileUpdated");
 
         return "redirect:/profile";
     }
@@ -95,7 +95,7 @@ public class ProfileController {
         String login = auth.getName();
 
         if (request.isUserInRole("ADMIN")) {
-            redirAttrs.addFlashAttribute("errorMessage", "Pas de suppression de son propre compte admin !");
+            redirAttrs.addFlashAttribute("errorMessage", "msg.adminDelete");
             return "redirect:/profile";
         }
 
@@ -104,7 +104,7 @@ public class ProfileController {
         new SecurityContextLogoutHandler().logout(request, response, auth);
         SecurityContextHolder.clearContext();
 
-        redirAttrs.addFlashAttribute("successMessage", "Votre compte a été supprimé avec succès.");
+        redirAttrs.addFlashAttribute("successMessage", "msg.accountDeleted");
         return "redirect:/";
     }
     private User getCurrentUser() {

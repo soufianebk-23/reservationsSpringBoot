@@ -53,24 +53,24 @@ public class CartController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Représentation introuvable"));
 
         if (!representation.isBookable()) {
-            redirAttrs.addFlashAttribute("errorMessage", "Cette représentation n'est pas réservable.");
+            redirAttrs.addFlashAttribute("errorMessage", "msg.notBookable");
             return "redirect:/shows/" + representation.getShow().getId();
         }
 
         List<String> chosen = seatService.keepValid(seats);
 
         if (chosen.isEmpty() || chosen.size() > Cart.MAX_PLACES) {
-            redirAttrs.addFlashAttribute("errorMessage", "Choisissez entre 1 et " + Cart.MAX_PLACES + " sièges.");
+            redirAttrs.addFlashAttribute("errorMessage", "msg.chooseSeats");
             return "redirect:/representations/" + id + "/book";
         }
 
         if (!Collections.disjoint(chosen, seatService.getTakenSeats(id))) {
-            redirAttrs.addFlashAttribute("errorMessage", "Un des sièges choisis vient d'être pris.");
+            redirAttrs.addFlashAttribute("errorMessage", "msg.seatTaken");
             return "redirect:/representations/" + id + "/book";
         }
 
         cart.put(id, chosen);
-        redirAttrs.addFlashAttribute("successMessage", "Sièges ajoutés au panier.");
+        redirAttrs.addFlashAttribute("successMessage", "msg.seatsAdded");
         return "redirect:/cart";
     }
 

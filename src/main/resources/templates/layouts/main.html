@@ -18,8 +18,12 @@
 
 <main class="container my-4 flex-grow-1">
     <div id="notification" layout:fragment="notification">
-        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}">Succès</div>
-        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}">Erreur</div>
+        <div th:if="${successMessage}" class="alert alert-success"
+             th:text="${#messages.msgOrNull(successMessage) ?: successMessage}">Succès</div>
+        <div th:if="${errorMessage}" class="alert alert-danger">
+            <span th:text="${#messages.msgOrNull(errorMessage) ?: errorMessage}">Erreur</span>
+            <span th:if="${errorDetail}" th:text="${errorDetail}">Détail</span>
+        </div>
     </div>
 
     <div layout:fragment="content">Contenu de la page</div>

@@ -35,19 +35,19 @@ public class RegistrationController {
                                BindingResult result, Model model, RedirectAttributes redirAttrs) {
 
         if (result.hasErrors()) {
-            model.addAttribute("errorMessage", "Erreurs de validation !");
+            model.addAttribute("errorMessage", "msg.validation");
             return "authentication/register";
         }
 
         if (!userService.isLoginAndEmailAvailable(dto.getLogin(), dto.getEmail())) {
-            model.addAttribute("errorMessage", "Email ou login déjà utilisé !");
+            model.addAttribute("errorMessage", "msg.accountTaken");
             return "authentication/register";
         }
 
         userService.registerFromDto(dto);
         emailService.sendRegistrationMail(dto.getEmail(), dto.getFirstname(), dto.getLogin());
         redirAttrs.addFlashAttribute("successMessage",
-                "Inscription réussie ! Vous pouvez maintenant vous connecter.");
+                "msg.registered");
 
         return "redirect:/login";
     }

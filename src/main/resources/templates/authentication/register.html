@@ -3,30 +3,30 @@
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layouts/main}">
 <head>
-    <title>Inscription</title>
+    <title th:text="#{register.title}">Inscription</title>
 </head>
 <body>
 <div layout:fragment="content">
     <div class="card shadow-sm mx-auto" style="max-width: 600px;">
         <div class="card-body p-4">
-            <h2 class="mb-4 text-center">Inscription</h2>
+            <h2 class="mb-4 text-center" th:text="#{register.title}">Inscription</h2>
 
             <form id="register-form" th:action="@{/register}" th:object="${user}" method="post">
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <label for="firstname" class="form-label">Prénom</label>
+                        <label for="firstname" class="form-label" th:text="#{user.firstname}">Prénom</label>
                         <input type="text" th:field="*{firstname}" class="form-control" required>
                         <div class="error small" th:errors="*{firstname}"></div>
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label for="lastname" class="form-label">Nom</label>
+                        <label for="lastname" class="form-label" th:text="#{user.lastname}">Nom</label>
                         <input type="text" th:field="*{lastname}" class="form-control" required>
                         <div class="error small" th:errors="*{lastname}"></div>
                     </div>
                 </div>
 
                 <div class="mb-3">
-                    <label for="email" class="form-label">Email</label>
+                    <label for="email" class="form-label" th:text="#{user.email}">Email</label>
                     <input type="email" th:field="*{email}" class="form-control" required>
                     <div id="email-feedback"></div>
                     <div class="error small" th:errors="*{email}"></div>
@@ -34,18 +34,18 @@
 
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <label for="login" class="form-label">Login</label>
+                        <label for="login" class="form-label" th:text="#{user.login}">Login</label>
                         <input type="text" th:field="*{login}" class="form-control" required>
                         <div id="login-feedback"></div>
                         <div class="error small" th:errors="*{login}"></div>
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label for="langue" class="form-label">Langue</label>
+                        <label for="langue" class="form-label" th:text="#{user.language}">Langue</label>
                         <select th:field="*{langue}" class="form-select" required>
-                            <option value="">Choisissez votre langue</option>
+                            <option value="" th:text="#{register.language}">Choisissez votre langue</option>
                             <option value="fr">Français</option>
-                            <option value="nl">Néerlandais</option>
-                            <option value="en">Anglais</option>
+                            <option value="nl">Nederlands</option>
+                            <option value="en">English</option>
                         </select>
                         <div class="error small" th:errors="*{langue}"></div>
                     </div>
@@ -53,13 +53,13 @@
 
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <label for="password" class="form-label">Mot de passe</label>
+                        <label for="password" class="form-label" th:text="#{user.password}">Mot de passe</label>
                         <input type="password" th:field="*{password}" class="form-control" required>
                         <div id="password-feedback"></div>
                         <div class="error small" th:errors="*{password}"></div>
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label for="confirmPassword" class="form-label">Confirmer le mot de passe</label>
+                        <label for="confirmPassword" class="form-label" th:text="#{register.confirm}">Confirmer le mot de passe</label>
                         <input type="password" th:field="*{confirmPassword}" class="form-control" required>
                         <div id="confirmPassword-feedback"></div>
                         <div class="error small" th:errors="*{confirmPassword}"></div>
@@ -68,16 +68,29 @@
 
                 <div class="error mb-3" th:errors="*{global}"></div>
 
-                <button type="submit" id="register-button" class="btn btn-warning w-100">S'inscrire</button>
+                <button type="submit" id="register-button" class="btn btn-warning w-100" th:text="#{menu.register}">S'inscrire</button>
             </form>
 
-            <p class="mt-3 mb-0 text-center">Déjà inscrit ? <a th:href="@{/login}">Se connecter</a></p>
+            <p class="mt-3 mb-0 text-center"><span th:text="#{register.already}">Déjà inscrit ?</span>
+                <a th:href="@{/login}" th:text="#{menu.login}">Se connecter</a></p>
         </div>
     </div>
 </div>
 
 <th:block layout:fragment="scripts">
-    <script>
+    <script th:inline="javascript">
+        // Textes traduits par le serveur
+        const texts = {
+            available: /*[[#{register.available}]]*/ 'Disponible',
+            taken: /*[[#{register.taken}]]*/ 'Déjà utilisé',
+            passwordOk: /*[[#{register.passwordOk}]]*/ 'Mot de passe valide',
+            passwordRule: /*[[#{register.passwordRule}]]*/ '8 caractères minimum',
+            same: /*[[#{register.same}]]*/ 'Identiques',
+            different: /*[[#{register.different}]]*/ 'Différents',
+            loginRule: /*[[#{register.loginRule}]]*/ 'Entre 4 et 20 caractères',
+            emailInvalid: /*[[#{register.emailInvalid}]]*/ 'Email invalide'
+        };
+
         const form = document.getElementById('register-form');
         const button = document.getElementById('register-button');
         const state = { login: false, email: false, password: false, confirmPassword: false };
@@ -121,7 +134,7 @@
                         const response = await fetch('/api/availability/' + id + '?value=' + encodeURIComponent(value));
                         const data = await response.json();
                         if (field(id).value.trim() === value) {
-                            showResult(id, data.available, data.available ? 'Disponible' : 'Déjà utilisé');
+                            showResult(id, data.available, data.available ? texts.available : texts.taken);
                         }
                     } catch (error) {
                         // Serveur injoignable : la vérification se fera à l'envoi
@@ -138,18 +151,16 @@
             const strong = password.length >= 8 && /[a-z]/.test(password) && /[A-Z]/.test(password)
                 && /[0-9]/.test(password) && /[^A-Za-z0-9]/.test(password);
 
-            showResult('password', strong, strong ? 'Mot de passe valide'
-                : '8 caractères minimum, avec une majuscule, une minuscule, un chiffre et un caractère spécial');
+            showResult('password', strong, strong ? texts.passwordOk : texts.passwordRule);
 
             if (confirmation !== '') {
                 const same = password === confirmation;
-                showResult('confirmPassword', same, same ? 'Les mots de passe correspondent'
-                    : 'Les mots de passe ne correspondent pas');
+                showResult('confirmPassword', same, same ? texts.same : texts.different);
             }
         }
 
-        checkOnServer('login', value => value.length >= 4 && value.length <= 20, 'Entre 4 et 20 caractères');
-        checkOnServer('email', () => field('email').checkValidity(), 'Email invalide');
+        checkOnServer('login', value => value.length >= 4 && value.length <= 20, texts.loginRule);
+        checkOnServer('email', () => field('email').checkValidity(), texts.emailInvalid);
         field('password').addEventListener('input', checkPasswords);
         field('confirmPassword').addEventListener('input', checkPasswords);
         form.addEventListener('input', refreshButton);

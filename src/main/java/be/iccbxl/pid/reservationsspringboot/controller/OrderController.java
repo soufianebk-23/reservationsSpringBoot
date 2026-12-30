@@ -68,8 +68,8 @@ public class OrderController {
     public String create(@RequestParam DeliveryMethod delivery, Principal principal, RedirectAttributes redirAttrs) {
         List<String> removed = cartService.removeTakenSeats();
         if (!removed.isEmpty()) {
-            redirAttrs.addFlashAttribute("errorMessage",
-                    "Sièges déjà pris, retirés de votre panier : " + String.join(", ", removed));
+            redirAttrs.addFlashAttribute("errorMessage", "msg.seatsRemoved");
+            redirAttrs.addFlashAttribute("errorDetail", String.join(", ", removed));
             return "redirect:/cart";
         }
 
@@ -84,7 +84,7 @@ public class OrderController {
             order = orderService.create(user, lines, delivery);
         } catch (DataIntegrityViolationException e) {
             // Deux clients ont validé le même siège au même moment
-            redirAttrs.addFlashAttribute("errorMessage", "Un des sièges vient d'être pris. Réessayez.");
+            redirAttrs.addFlashAttribute("errorMessage", "msg.seatTaken");
             return "redirect:/cart";
         }
 
@@ -105,14 +105,14 @@ public class OrderController {
             return paymentError(e, redirAttrs);
         }
 
-        redirAttrs.addFlashAttribute("errorMessage", "Le paiement n'est pas encore confirmé.");
+        redirAttrs.addFlashAttribute("errorMessage", "msg.paymentPending");
         return "redirect:/orders";
     }
 
     @GetMapping("/{id}/cancel")
     public String cancel(RedirectAttributes redirAttrs) {
         redirAttrs.addFlashAttribute("errorMessage",
-                "Paiement annulé. La commande reste en attente, vos sièges sont gardés environ 30 minutes.");
+                "msg.paymentCancelled");
         return "redirect:/orders";
     }
 
@@ -122,7 +122,7 @@ public class OrderController {
         CustomerOrder order = getMyOrder(id, principal);
 
         if (order.getStatus() == OrderStatus.CANCELLED) {
-            redirAttrs.addFlashAttribute("errorMessage", "Cette commande est annulée.");
+            redirAttrs.addFlashAttribute("errorMessage", "msg.orderCancelled");
             return "redirect:/orders";
         }
 
@@ -136,11 +136,11 @@ public class OrderController {
             }
             if (session != null && "expired".equals(session.getStatus())) {
                 orderService.cancel(id);
-                redirAttrs.addFlashAttribute("errorMessage", "Délai de paiement dépassé : la commande est annulée.");
+                redirAttrs.addFlashAttribute("errorMessage", "msg.orderExpired");
                 return "redirect:/orders";
             }
             if (session != null) {
-                redirAttrs.addFlashAttribute("errorMessage", "Le paiement n'est pas encore confirmé.");
+                redirAttrs.addFlashAttribute("errorMessage", "msg.paymentPending");
                 return "redirect:/orders";
             }
         } catch (StripeException e) {
@@ -148,7 +148,7 @@ public class OrderController {
         }
 
         if (order.getItems().stream().anyMatch(item -> !item.getRepresentation().isBookable())) {
-            redirAttrs.addFlashAttribute("errorMessage", "Une représentation de cette commande n'est plus réservable.");
+            redirAttrs.addFlashAttribute("errorMessage", "msg.orderNotBookable");
             return "redirect:/orders";
         }
         return startPayment(order, redirAttrs);
@@ -173,13 +173,13 @@ public class OrderController {
         if (orderService.markPaid(order.getId())) {
             emailService.sendOrderMail(orderService.getOrder(order.getId()));
         }
-        redirAttrs.addFlashAttribute("successMessage", "Commande payée, merci ! Vos places sont réservées.");
+        redirAttrs.addFlashAttribute("successMessage", "msg.orderPaid");
         return "redirect:/orders";
     }
 
     private String paymentError(StripeException e, RedirectAttributes redirAttrs) {
         logger.error("Erreur Stripe", e);
-        redirAttrs.addFlashAttribute("errorMessage", "Le service de paiement est indisponible. Réessayez plus tard.");
+        redirAttrs.addFlashAttribute("errorMessage", "msg.paymentDown");
         return "redirect:/orders";
     }
 

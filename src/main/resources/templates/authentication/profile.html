@@ -3,43 +3,44 @@
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layouts/main}">
 <head>
-    <title>Mon profil</title>
+    <title th:text="#{menu.profile}">Mon profil</title>
 </head>
 <body>
 <div layout:fragment="content">
 
     <section th:unless="${param.edit != null}">
         <div class="card shadow-sm mx-auto" style="max-width: 550px;">
-            <div class="card-header bg-dark text-white">Mon profil</div>
+            <div class="card-header bg-dark text-white" th:text="#{menu.profile}">Mon profil</div>
             <div class="card-body">
                 <h4 class="card-title mb-3" th:text="${user.firstname + ' ' + user.lastname}">Prénom Nom</h4>
 
                 <table class="table">
                     <tbody>
                     <tr>
-                        <th>Login</th>
+                        <th th:text="#{user.login}">Login</th>
                         <td th:text="${user.login}">Login</td>
                     </tr>
                     <tr>
-                        <th>Email</th>
+                        <th th:text="#{user.email}">Email</th>
                         <td th:text="${user.email}">Email</td>
                     </tr>
                     <tr>
-                        <th>Langue</th>
-                        <td th:text="${user_language}">Langue</td>
+                        <th th:text="#{user.language}">Langue</th>
+                        <td th:text="#{${'language.' + #strings.toLowerCase(user.langue)}}">Langue</td>
                     </tr>
                     <tr>
-                        <th>Rôle</th>
+                        <th th:text="#{user.role}">Rôle</th>
                         <td th:text="${user.role}">Rôle</td>
                     </tr>
                     </tbody>
                 </table>
 
                 <div class="d-flex justify-content-between">
-                    <a class="btn btn-warning" th:href="@{/profile(edit)}">Modifier</a>
+                    <a class="btn btn-warning" th:href="@{/profile(edit)}" th:text="#{common.edit}">Modifier</a>
                     <form th:action="@{/profile/delete}" th:method="delete"
-                          onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible.');">
-                        <button type="submit" class="btn btn-outline-danger">Supprimer mon compte</button>
+                          th:data-confirm="#{profile.deleteConfirm}"
+                          onsubmit="return confirm(this.dataset.confirm);">
+                        <button type="submit" class="btn btn-outline-danger" th:text="#{profile.delete}">Supprimer mon compte</button>
                     </form>
                 </div>
             </div>
@@ -48,64 +49,64 @@
 
     <section th:if="${param.edit != null}">
         <div class="card shadow-sm mx-auto" style="max-width: 600px;">
-            <div class="card-header bg-dark text-white">Modifier mon profil</div>
+            <div class="card-header bg-dark text-white" th:text="#{profile.edit}">Modifier mon profil</div>
             <div class="card-body">
                 <form th:action="@{/profile(edit)}" th:object="${user}" method="post">
                     <input type="hidden" th:field="*{id}">
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label for="firstname" class="form-label">Prénom</label>
+                            <label for="firstname" class="form-label" th:text="#{user.firstname}">Prénom</label>
                             <input type="text" th:field="*{firstname}" class="form-control">
                             <div class="error small" th:errors="*{firstname}"></div>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label for="lastname" class="form-label">Nom</label>
+                            <label for="lastname" class="form-label" th:text="#{user.lastname}">Nom</label>
                             <input type="text" th:field="*{lastname}" class="form-control">
                             <div class="error small" th:errors="*{lastname}"></div>
                         </div>
                     </div>
 
                     <div class="mb-3">
-                        <label for="email" class="form-label">Email</label>
+                        <label for="email" class="form-label" th:text="#{user.email}">Email</label>
                         <input type="email" th:field="*{email}" class="form-control">
                         <div class="error small" th:errors="*{email}"></div>
                     </div>
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label for="login" class="form-label">Login (non modifiable)</label>
+                            <label for="login" class="form-label" th:text="#{profile.loginReadonly}">Login (non modifiable)</label>
                             <input type="text" th:field="*{login}" class="form-control bg-light" readonly>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label for="langue" class="form-label">Langue</label>
+                            <label for="langue" class="form-label" th:text="#{user.language}">Langue</label>
                             <select th:field="*{langue}" class="form-select">
                                 <option value="fr">Français</option>
-                                <option value="nl">Néerlandais</option>
-                                <option value="en">Anglais</option>
+                                <option value="nl">Nederlands</option>
+                                <option value="en">English</option>
                             </select>
                         </div>
                     </div>
 
                     <hr>
-                    <h5>Changer le mot de passe</h5>
-                    <p class="form-text">Laissez vide pour ne pas le changer.</p>
+                    <h5 th:text="#{profile.changePassword}">Changer le mot de passe</h5>
+                    <p class="form-text" th:text="#{profile.passwordHelp}">Laissez vide pour ne pas le changer.</p>
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label for="password" class="form-label">Nouveau mot de passe</label>
+                            <label for="password" class="form-label" th:text="#{profile.newPassword}">Nouveau mot de passe</label>
                             <input type="password" th:field="*{password}" class="form-control">
                             <div class="error small" th:errors="*{password}"></div>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label for="confirmPassword" class="form-label">Confirmer</label>
+                            <label for="confirmPassword" class="form-label" th:text="#{profile.confirm}">Confirmer</label>
                             <input type="password" th:field="*{confirmPassword}" class="form-control">
                         </div>
                     </div>
                     <div class="error mb-3" th:if="${#fields.hasGlobalErrors()}" th:errors="*{global}"></div>
 
-                    <button type="submit" class="btn btn-warning">Mettre à jour</button>
-                    <a class="btn btn-outline-dark" th:href="@{/profile}">Annuler</a>
+                    <button type="submit" class="btn btn-warning" th:text="#{profile.update}">Mettre à jour</button>
+                    <a class="btn btn-outline-dark" th:href="@{/profile}" th:text="#{common.cancel}">Annuler</a>
                 </form>
             </div>
         </div>

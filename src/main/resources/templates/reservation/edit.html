@@ -3,13 +3,13 @@
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layouts/main}">
 <head>
-    <title>Modifier ma réservation</title>
+    <title th:text="#{menu.reservations}">Modifier ma réservation</title>
 </head>
 <body>
 <div layout:fragment="content">
     <div class="card shadow-sm mx-auto" style="max-width: 550px;">
         <div class="card-header bg-dark text-white">
-            Modifier la réservation n° <span th:text="${reservation.id}">1</span>
+            <span th:text="#{reservation.edit}">Modifier la réservation n°</span> <span th:text="${reservation.id}">1</span>
         </div>
         <div class="card-body">
             <h4 class="card-title" th:text="${reservation.representation.show.title}">Ayiti</h4>
@@ -18,12 +18,12 @@
 
             <form th:action="@{/reservations/{id}(id=${reservation.id})}" th:method="put">
                 <div class="mb-3">
-                    <label for="places" class="form-label">Nombre de places</label>
+                    <label for="places" class="form-label" th:text="#{reservation.places}">Nombre de places</label>
                     <input type="number" id="places" name="places" min="1" class="form-control"
                            th:value="${reservation.places}" required>
                 </div>
-                <button type="submit" class="btn btn-warning">Enregistrer</button>
-                <a class="btn btn-outline-dark" th:href="@{/reservations/{id}(id=${reservation.id})}">Annuler</a>
+                <button type="submit" class="btn btn-warning" th:text="#{common.save}">Enregistrer</button>
+                <a class="btn btn-outline-dark" th:href="@{/reservations/{id}(id=${reservation.id})}" th:text="#{common.cancel}">Annuler</a>
             </form>
         </div>
     </div>
